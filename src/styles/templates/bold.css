@@ -214,7 +214,16 @@ html[data-template="bold"] .sh-band .sh-eyebrow { background: #fff; }
 html[data-template="bold"] .bento-tile { border: var(--line); border-radius: 0; box-shadow: var(--hard); }
 html[data-template="bold"] .bento-tile:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--k); }
 html[data-template="bold"] .bento-tile:not(:has(.bento-img)) .bento-desc { color: var(--k); font-weight: 700; }
-html[data-template="bold"] .bento-label { font-size: clamp(1.4rem, 2.1vw, 2rem); }
+html[data-template="bold"] .bento-label {
+  font-size: clamp(1.05rem, 0.7rem + 0.9vw, 1.28rem);
+  letter-spacing: -.02em;
+  line-height: 1.05;
+}
+html[data-template="bold"] .bento-large .bento-label,
+html[data-template="bold"] .bento-tile:nth-child(1) .bento-label,
+html[data-template="bold"] .bento-tile:nth-child(4) .bento-label {
+  font-size: clamp(1.35rem, 0.9rem + 1.5vw, 1.85rem);
+}
 html[data-template="bold"] .bento-arrow { border: 2px solid var(--k) !important; border-radius: 0 !important; background: #fff; color: var(--k) !important; }
 
 /* Product cards */
