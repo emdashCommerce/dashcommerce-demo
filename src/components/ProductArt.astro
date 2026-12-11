@@ -18,14 +18,25 @@ interface Props {
 const { type = "simple", title = "", class: className = "" } = Astro.props;
 const t = title.toLowerCase();
 
+/** Whole-word match so "tee" does not hit "steel", "cup" "cupboard", "box" "sandbox". */
+function hasWord(haystack: string, word: string): boolean {
+  return new RegExp(`\\b${word}\\b`, "i").test(haystack);
+}
+
 type Kind = "mug" | "tee" | "box" | "docs" | "bundle" | "ext" | "bag";
 let kind: Kind = "bag";
-if (type === "subscription" || t.includes("box")) kind = "box";
-else if (type === "grouped" || t.includes("bundle")) kind = "bundle";
-else if (type === "external" || t.includes("partner")) kind = "ext";
-else if (t.includes("mug") || t.includes("cup")) kind = "mug";
-else if (t.includes("tee") || t.includes("shirt") || type === "variable") kind = "tee";
-else if (t.includes("template") || t.includes("digital") || t.includes("download")) kind = "docs";
+if (type === "subscription" || hasWord(t, "box") || hasWord(t, "boxes")) kind = "box";
+else if (type === "grouped" || hasWord(t, "bundle") || hasWord(t, "bundles")) kind = "bundle";
+else if (type === "external" || hasWord(t, "partner")) kind = "ext";
+else if (hasWord(t, "mug") || hasWord(t, "mugs") || hasWord(t, "cup") || hasWord(t, "cups")) kind = "mug";
+else if (hasWord(t, "tee") || hasWord(t, "tees") || hasWord(t, "shirt") || hasWord(t, "shirts") || type === "variable") kind = "tee";
+else if (
+  hasWord(t, "template") ||
+  hasWord(t, "templates") ||
+  hasWord(t, "digital") ||
+  hasWord(t, "download") ||
+  hasWord(t, "downloads")
+) kind = "docs";
 ---
 
 <span class={`tpl-art tpl-art--${kind} ${className}`.trim()} aria-hidden="true">

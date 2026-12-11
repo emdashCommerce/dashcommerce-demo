@@ -339,7 +339,7 @@ const demoPosts: DemoPost[] = [
 			body: [
 				ptBlock(
 					"normal",
-					"Enamelware sits at a strange intersection of the industrial and the handmade. At a glance, our signature mug looks like a mass-produced kitchen staple. Up close — once you know what to look for — every piece is unmistakably the work of a small team in a single workshop.",
+					"Enamelware sits at a strange intersection of the industrial and the handmade. At a glance, our signature mug looks like a mass-produced kitchen staple. Up close, once you know what to look for, every piece is unmistakably the work of a small team in a single workshop.",
 				),
 				ptBlock("h2", "From blank steel to finished piece"),
 				ptBlock(
@@ -389,7 +389,7 @@ const demoPosts: DemoPost[] = [
 				ptBlock("h2", "Constraint is the product"),
 				ptBlock(
 					"normal",
-					"A monthly box forces us to pick four things we genuinely believe in. Not forty. Not four hundred. That's the feature — it filters out the noise on behalf of the customer, because we've done the filtering for them.",
+					"A monthly box forces us to pick four things we genuinely believe in. Four is the point: we filter the catalogue so you don't have to.",
 				),
 				ptBlock(
 					"normal",
@@ -1171,7 +1171,7 @@ const demoBanners: GenericEntry[] = [
 							_type: "span",
 							_key: "ps1",
 							marks: [],
-							text: "Every product in The Edit is selected for quality, function, and lasting value. We don't chase trends — we curate things worth keeping.",
+							text: "Every product in The Edit is picked to last. We skip trends and keep things people actually use.",
 						},
 					],
 				},
@@ -1340,7 +1340,7 @@ const demoAnnouncements: GenericEntry[] = [
 		slug: "digital-instant",
 		status: "published",
 		data: {
-			message: "Digital downloads — instant access",
+			message: "Digital downloads, ready as soon as you pay",
 			location: "top_bar",
 			enabled: true,
 			sort_order: 50,
@@ -1443,7 +1443,7 @@ const demoSectionHeaders: GenericEntry[] = [
 			eyebrow: "Browse by type",
 			title: "Everything you need,\nin one place",
 			subtitle:
-				"Four ways to shop — from everyday objects to digital downloads and curated monthly boxes.",
+				"Shop every product type from one catalogue.",
 			render_mode: "band",
 			theme: "light",
 			alignment: "left",
@@ -1497,7 +1497,7 @@ const demoHeroSlides: HeroSlideEntry[] = [
 			eyebrow: "New arrivals",
 			headline: "Discover\nThe Collection",
 			subtitle:
-				"Curated physical goods, digital downloads and monthly boxes — all in one place.",
+				"Physical goods and digital files from one catalogue.",
 			cta_label: "Shop now",
 			cta_href: "/shop",
 			bg_type: "gradient",
@@ -1514,7 +1514,7 @@ const demoHeroSlides: HeroSlideEntry[] = [
 			eyebrow: "Digital goods",
 			headline: "Instant\nAccess, Always",
 			subtitle:
-				"Download premium design assets, templates, and tools the moment you purchase.",
+				"Download the files as soon as you pay.",
 			cta_label: "Browse digital",
 			cta_href: "/category/digital-downloads",
 			bg_type: "gradient",
