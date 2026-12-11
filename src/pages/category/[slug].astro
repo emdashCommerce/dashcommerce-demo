@@ -1,5 +1,6 @@
 ---
 import { getEntriesByTerm, getTaxonomyTerms, getTerm } from "emdash";
+import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 
 export const prerender = false;
@@ -111,6 +112,7 @@ const otherCategories = allTerms
             <li>
               <a href={href} class="cat-card" aria-label={`${p.data.title}${price ? ` — ${price}` : ""}`}>
                 <div class="cat-card-img" style={`background: ${grad};`}>
+                  <ProductArt type={type} title={String(p.data.title ?? "")} />
                   {isOut  && <span class="cat-badge cat-badge-out">Sold out</span>}
                   {isFeat && <span class="cat-badge cat-badge-feat">Featured</span>}
                   <div class="cat-card-view">View →</div>
