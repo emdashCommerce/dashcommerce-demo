@@ -11,7 +11,7 @@
 | Git source | `emdashCommerce/dashcommerce-demo` branch `main` |
 | Runtime | Node (`@astrojs/node` standalone) |
 
-Railway builds with `npm ci --legacy-peer-deps && npm run build` (`astro build` for the Node adapter) and starts with `HOST=0.0.0.0 npm start` (`node ./dist/server/entry.mjs`). See `railway.json`.
+Railpack runs `npm install` before `buildCommand`, using `legacy-peer-deps=true` from `.npmrc` (needed for the `wrangler` / `@cloudflare/workers-types` peer conflict). Railway then runs `npm run build` (`astro build` for the Node adapter) and starts with `HOST=0.0.0.0 npm start` (`node ./dist/server/entry.mjs`). See `railway.json`. Do not put `npm ci` or `npm install` in `buildCommand`; Railpack already mounted `/app/node_modules`, and a second install can fail with `EBUSY` on `/app/node_modules/.astro`.
 
 Do **not** confuse this with:
 
