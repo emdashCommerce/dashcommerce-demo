@@ -5,9 +5,9 @@
  * Only visible when a storefront template is active (see
  * src/styles/templates/*.css); the original theme keeps its gradient
  * tiles. It is decorative (aria-hidden) and picks a simple drawing from
- * the product's type and title. Replace it by uploading a product image:
- * the real image always wins because pages only render this component
- * when there isn't one.
+ * the product's type and title. Pages render this only when the item has
+ * no CMS photo; template CSS also hides it if an <img> is present in the
+ * same box, so a real image always wins.
  */
 interface Props {
   type?: string;

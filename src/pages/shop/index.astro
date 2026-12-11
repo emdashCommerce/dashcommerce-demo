@@ -3,6 +3,7 @@ import { getEmDashCollection } from "emdash";
 import { Image } from "emdash/ui";
 import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
+import { pickProductImage } from "../../lib/product-image";
 
 export const prerender = false;
 
@@ -43,7 +44,7 @@ const getGrad = (type?: string) => (type && typeGrad[type]) ?? typeGrad.simple;
 
 // Pre-compute card data in frontmatter to avoid TS generics in JSX
 const productCards = products.map((p) => {
-  const img = p.data.featured_image ?? p.data.gallery_2 ?? null;
+  const img = pickProductImage(p.data);
   return {
     href:    `/shop/${p.data.slug ?? p.id}`,
     title:   p.data.title as string,

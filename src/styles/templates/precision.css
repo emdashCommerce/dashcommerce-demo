@@ -119,6 +119,9 @@ html[data-template="precision"] .hero-slide { --hero-bg: #0a0a0b; }
 html[data-template="precision"] .hero-headline { font-size: clamp(2.8rem, 6vw, 5.4rem); }
 html[data-template="precision"] .hero-sub { color: var(--text-muted); }
 html[data-template="precision"] .hero-product-card { background: #0e0e10; border: 1px solid var(--border-mid); border-radius: 14px; box-shadow: none; }
+html[data-template="precision"] .hero-visual-inner:has(.hero-visual-photo) {
+  border: 1px solid var(--border-mid);
+}
 html[data-template="precision"] .hero-product-img { border-bottom: 1px solid var(--border); }
 html[data-template="precision"] .hero-product-type { font-family: var(--font-mono); color: var(--text-muted); text-transform: none; letter-spacing: 0; }
 html[data-template="precision"] .hero-product-title { font-size: 1rem; font-weight: 600; color: var(--text); }

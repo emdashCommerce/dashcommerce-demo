@@ -168,6 +168,11 @@ html[data-template="bold"] .hero-product-card {
   overflow: visible;
 }
 html[data-template="bold"] .hero-product-card:hover { transform: rotate(0deg); }
+html[data-template="bold"] .hero-visual-inner:has(.hero-visual-photo) {
+  border: var(--line);
+  box-shadow: var(--hard);
+  border-radius: 0;
+}
 html[data-template="bold"] .hero-product-img { background: var(--bl) !important; border-bottom: var(--line); }
 html[data-template="bold"] .hero-product-card::after {
   content: "FEATURED";

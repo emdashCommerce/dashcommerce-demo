@@ -6,6 +6,7 @@ import Banner from "../components/Banner.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import ProductArt from "../components/ProductArt.astro";
 import Shop from "../layouts/Shop.astro";
+import { pickProductImage } from "../lib/product-image";
 import { getSiteMeta } from "../lib/site-meta";
 
 const meta = await getSiteMeta();
@@ -102,6 +103,7 @@ const featuredSlug  = featured ? `/shop/${featured.data.slug ?? featured.id}` : 
 const featuredType  = featured ? String(featured.data.type ?? "product") : "product";
 const featuredTitle = featured ? String(featured.data.title ?? "") : "";
 const featuredGrad  = featured ? getGrad(String(featured.data.type)) : "";
+const featuredImage = featured ? pickProductImage(featured.data) : null;
 
 const recentCards = recent.map((p) => ({
   href:   `/shop/${p.data.slug ?? p.id}`,
@@ -109,6 +111,7 @@ const recentCards = recent.map((p) => ({
   type:   String(p.data.type ?? "simple"),
   price:  fmt(p.data.prices as PriceMap),
   grad:   getGrad(String(p.data.type)),
+  image:  pickProductImage(p.data),
   isOut:  p.data.stock_status === "outofstock",
   isFeat: Boolean(p.data.featured),
 }));
@@ -448,9 +451,32 @@ const marqueeLoop = marqueeItems.length
               <div class="hero-geo hero-geo-1"></div>
               <div class="hero-geo hero-geo-2"></div>
               <div class="hero-geo hero-geo-3"></div>
-              {featured && (
+              {slide.bgType === "image" && slide.bgImage ? (
+                <Image
+                  image={slide.bgImage}
+                  alt=""
+                  class="hero-visual-photo"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                  style={`object-position: ${slide.bgFocal};`}
+                />
+              ) : slide.bgType === "video" && slide.videoPoster ? (
+                <Image
+                  image={slide.videoPoster}
+                  alt=""
+                  class="hero-visual-photo"
+                  loading={i === 0 ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              ) : featured && (
                 <a href={featuredSlug} class="hero-product-card">
-                  <div class="hero-product-img" style={`background: ${featuredGrad};`}><ProductArt type={featuredType} title={featuredTitle} /></div>
+                  <div class="hero-product-img" style={`background: ${featuredGrad};`}>
+                    {featuredImage ? (
+                      <Image image={featuredImage} alt="" class="hero-product-photo" loading="lazy" />
+                    ) : (
+                      <ProductArt type={featuredType} title={featuredTitle} />
+                    )}
+                  </div>
                   <div class="hero-product-body">
                     <span class="hero-product-type">{featuredType}</span>
                     <strong class="hero-product-title">{featuredTitle}</strong>
@@ -513,10 +539,11 @@ const marqueeLoop = marqueeItems.length
               class={`bento-tile bento-${cat.size}`}
               style={`background: ${cat.bg};`}
             >
-              {cat.image && (
+              {cat.image ? (
                 <Image image={cat.image} alt="" class="bento-img" loading="lazy" />
+              ) : (
+                <ProductArt title={cat.label} />
               )}
-              <ProductArt title={cat.label} />
               <div class="bento-overlay"></div>
               <div class="bento-body">
                 <p class="bento-desc">{cat.desc}</p>
@@ -547,7 +574,11 @@ const marqueeLoop = marqueeItems.length
             <div class="product-card-img" style={`background: ${c.grad};`}>
               {c.isOut  && <span class="product-badge-out">Sold out</span>}
               {c.isFeat && <span class="product-badge-feat">Featured</span>}
-              <ProductArt type={c.type} title={c.title} />
+              {c.image ? (
+                <Image image={c.image} alt="" class="product-card-photo" loading="lazy" />
+              ) : (
+                <ProductArt type={c.type} title={c.title} />
+              )}
               <div class="product-card-img-overlay"></div>
             </div>
             <div class="product-card-body">
@@ -597,8 +628,10 @@ const marqueeLoop = marqueeItems.length
             <li>
               <a href={p.href} class="journal-card" aria-label={p.title}>
                 <div class="journal-card-img" style={`background: ${p.gradient};`}>
-                  {p.cover && (
+                  {p.cover ? (
                     <Image image={p.cover} alt="" class="journal-card-cover" loading="lazy" />
+                  ) : (
+                    <ProductArt title={p.title} />
                   )}
                 </div>
                 <div class="journal-card-body">
@@ -806,7 +839,7 @@ const marqueeLoop = marqueeItems.length
     box-shadow: 0 20px 60px rgba(0,0,0,.6);
   }
   .hero-product-card:hover { transform: translateY(-4px); }
-  .hero-product-img { height: 120px; }
+  .hero-product-img { height: 120px; position: relative; overflow: hidden; }
   .hero-product-body {
     padding: .875rem;
     display: flex; flex-direction: column; gap: .2rem;
@@ -1028,6 +1061,23 @@ const marqueeLoop = marqueeItems.length
     position: relative;
     overflow: hidden;
     flex-shrink: 0;
+  }
+  .product-card-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .hero-visual-photo,
+  .hero-product-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
   .product-card-img-overlay {
     position: absolute; inset: 0;
