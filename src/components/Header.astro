@@ -6,7 +6,7 @@ import CartCount from "./CartCount.astro";
 import { SANDBOXED } from "../lib/edition";
 import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
-import { ORIGINAL_ID, STORE_TEMPLATES, templateHref } from "../lib/templates";
+import { ORIGINAL_ID, STORE_TEMPLATES, resolveTemplate, templateHref } from "../lib/templates";
 
 /**
  * Primary storefront navigation.
@@ -30,9 +30,7 @@ const primary = await getMenu("primary");
 // and the three template designs (src/lib/templates.ts). Rendered in code
 // rather than from the CMS menu so it is always present on the demo.
 const activeTemplate =
-  Astro.url.searchParams.get("template") ??
-  Astro.cookies.get("dc_template")?.value ??
-  ORIGINAL_ID;
+  resolveTemplate(Astro.url, Astro.cookies)?.id ?? ORIGINAL_ID;
 const templateLinks = STORE_TEMPLATES.map((t) => ({
   ...t,
   href: templateHref(Astro.url, t.id),
@@ -243,13 +241,20 @@ function isActive(href: string | undefined): boolean {
       })}
 
       <div class="nav-item has-mega nav-item--templates">
-        <button type="button" class="nav-link nav-link--button" aria-haspopup="true">
+        <button
+          type="button"
+          class="nav-link nav-link--button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="templates-menu"
+          data-templates-trigger
+        >
           Templates
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <div class="mega-menu mega-menu--templates" role="region" aria-label="Storefront templates">
+        <div class="mega-menu mega-menu--templates" id="templates-menu" role="region" aria-label="Storefront templates">
           <div class="mega-inner">
             <div class="mega-header">
               <p class="mega-eyebrow">Try a storefront template</p>
@@ -871,6 +876,20 @@ function isActive(href: string | undefined): boolean {
     // Close if the viewport grows past the mobile breakpoint.
     window.matchMedia("(min-width: 901px)").addEventListener("change", (m) => {
       if (m.matches) menu.open = false;
+    });
+  }
+
+  const templatesItem = document.querySelector<HTMLElement>(".nav-item--templates");
+  const templatesTrigger = templatesItem?.querySelector<HTMLButtonElement>("[data-templates-trigger]");
+  if (templatesItem && templatesTrigger) {
+    const setExpanded = (open: boolean) => {
+      templatesTrigger.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    templatesItem.addEventListener("pointerenter", () => setExpanded(true));
+    templatesItem.addEventListener("pointerleave", () => setExpanded(false));
+    templatesItem.addEventListener("focusin", () => setExpanded(true));
+    templatesItem.addEventListener("focusout", (e) => {
+      if (!templatesItem.contains(e.relatedTarget as Node | null)) setExpanded(false);
     });
   }
 </script>

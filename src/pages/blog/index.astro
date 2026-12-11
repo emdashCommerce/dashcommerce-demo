@@ -7,6 +7,7 @@ import {
   getTaxonomyTerms,
 } from "emdash";
 import { Image } from "emdash/ui";
+import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 import { getSiteMeta } from "../../lib/site-meta";
 
@@ -156,6 +157,7 @@ const restCards = rest.map(toCard);
               {featuredCard.cover && (
                 <Image image={featuredCard.cover} alt="" class="blog-featured-cover" loading="eager" />
               )}
+              {!featuredCard.cover && <ProductArt title={featuredCard.title} />}
               <div class="blog-featured-overlay"></div>
               <span class="blog-pill">Latest</span>
             </div>
@@ -192,6 +194,7 @@ const restCards = rest.map(toCard);
                   {c.cover && (
                     <Image image={c.cover} alt="" class="blog-card-cover" loading="lazy" />
                   )}
+                  {!c.cover && <ProductArt title={c.title} />}
                   <div class="blog-card-view">Read →</div>
                 </div>
                 <div class="blog-card-body">

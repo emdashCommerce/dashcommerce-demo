@@ -110,8 +110,12 @@ html[data-template] .bento-tile { background: var(--tile) !important; }
 html[data-template] .bento-tile:nth-child(2) { background: var(--tile-2, var(--tile)) !important; }
 html[data-template] .bento-tile:nth-child(3) { background: var(--tile-3, var(--tile)) !important; }
 html[data-template] .bento-tile:nth-child(4) { background: var(--tile-4, var(--tile)) !important; }
-html[data-template] .bento-tile:not(:has(.bento-img)) .bento-overlay { display: none; }
-html[data-template] .bento-tile:not(:has(.bento-img)) :is(.bento-label, .bento-desc) { color: var(--tile-ink, var(--text)); }
+html[data-template] .bento-img { display: none; }
+html[data-template] .bento-overlay { display: none; }
+html[data-template] .bento-tile :is(.bento-label, .bento-desc) { color: var(--tile-ink, var(--text)); }
+html[data-template] .bento-body { z-index: 2; }
+html[data-template] .bento-tile .tpl-art svg { width: 44%; }
+html[data-template] .bento-large .tpl-art svg { width: 36%; }
 
 /* Promo / section bands: CMS gradients and photos give way to the
    template ground so text colours are predictable. */
@@ -123,6 +127,31 @@ html[data-template] :is(.sh-band, .cc-banner) :is(.sh-eyebrow, .cc-banner-eyebro
 html[data-template] .sh-band .sh-title em { color: inherit !important; }
 html[data-template] .cat-hero { background: var(--hero-bg) !important; }
 html[data-template] .journal-card-img { background: var(--tile-2, var(--tile)) !important; }
+
+/* Blog + article: listing heroes stay on the template ground so dark
+   CMS gradients cannot sit under dark template text. Cover photos in
+   the article hero are dropped the same way home slide media is. */
+html[data-template] :is(.blog-hero, .article-hero) {
+  background: var(--hero-bg) !important;
+}
+html[data-template] :is(.article-hero-media, .article-hero-overlay) { display: none; }
+html[data-template] :is(.blog-featured-img, .blog-card-img, .related-card-img) {
+  position: relative;
+  background: var(--tile) !important;
+}
+html[data-template] .blog-featured-overlay { display: none; }
+html[data-template] .blog-pill {
+  background: var(--gold);
+  color: var(--accent-on);
+}
+html[data-template] :is(.blog-title, .article-title, .blog-featured-title, .blog-card-title) {
+  color: var(--text);
+}
+html[data-template] :is(.blog-sub, .article-excerpt, .blog-featured-excerpt, .blog-card-excerpt) {
+  color: var(--text-muted);
+}
+html[data-template] .blog-featured-img .tpl-art svg { width: 42%; }
+html[data-template] .blog-card-img .tpl-art svg { width: 48%; }
 
 /* Never scroll sideways on phones. */
 html[data-template] { overflow-x: clip; }

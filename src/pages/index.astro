@@ -193,7 +193,7 @@ const DEFAULT_HERO_SLIDES: HeroSlide[] = [
   {
     eyebrow: "New arrivals",
     headline: "Discover\nThe Collection",
-    sub: "Curated physical goods, digital downloads and monthly boxes — all in one place.",
+    sub: "Physical goods and digital files from one catalogue.",
     cta: { label: "Shop now", href: "/shop" },
     bgType: "gradient",
     bgCss: "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
@@ -516,6 +516,7 @@ const marqueeLoop = marqueeItems.length
               {cat.image && (
                 <Image image={cat.image} alt="" class="bento-img" loading="lazy" />
               )}
+              <ProductArt title={cat.label} />
               <div class="bento-overlay"></div>
               <div class="bento-body">
                 <p class="bento-desc">{cat.desc}</p>

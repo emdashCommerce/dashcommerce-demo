@@ -32,13 +32,13 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
 	{
 		id: ORIGINAL_ID,
 		name: "Obsidian (original)",
-		blurb: "Dark luxury with gold accents",
+		blurb: "Dark gold storefront",
 		swatch: ["#0b0b0b", "#f0ece3", "#c8a46e"],
 	},
 	{
 		id: "calm",
 		name: "Calm shelf",
-		blurb: "Light, warm grey shelves, quiet type",
+		blurb: "A light shop with warm grey shelves",
 		fonts:
 			"family=Inter:wght@400;500;600;700&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600",
 		swatch: ["#f3f2ed", "#121218", "#ffb020"],
@@ -46,14 +46,14 @@ export const STORE_TEMPLATES: StoreTemplate[] = [
 	{
 		id: "bold",
 		name: "Bold blocks",
-		blurb: "Thick outlines, colour tiles, sticker prices",
+		blurb: "Colour tiles with hard black outlines",
 		fonts: "family=Archivo:wdth,wght@62..125,400..900",
 		swatch: ["#ffe14d", "#111111", "#ff5c8a"],
 	},
 	{
 		id: "precision",
 		name: "Dark precision",
-		blurb: "Hairlines, spot-lit products, mono prices",
+		blurb: "A dark storefront with hairline borders",
 		fonts:
 			"family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500",
 		swatch: ["#0a0a0b", "#ededf0", "#c6f36d"],
@@ -82,6 +82,7 @@ export function resolveTemplate(
 					path: "/",
 					maxAge: 60 * 60 * 24 * 365,
 					sameSite: "lax",
+					secure: url.protocol === "https:",
 				});
 			}
 		} catch {

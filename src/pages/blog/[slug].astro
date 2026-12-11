@@ -7,6 +7,7 @@ import {
   getTerm,
 } from "emdash";
 import { Image, PortableText } from "emdash/ui";
+import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 
 export const prerender = false;
@@ -215,6 +216,7 @@ const primaryTerm = primaryCategory
                   {r.cover && (
                     <Image image={r.cover} alt="" class="related-card-cover" loading="lazy" />
                   )}
+                  {!r.cover && <ProductArt title={r.title} />}
                 </div>
                 <div class="related-card-body">
                   <h3>{r.title}</h3>
