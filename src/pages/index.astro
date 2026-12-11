@@ -743,12 +743,16 @@ const marqueeLoop = marqueeItems.length
 
   .hero-slide-inner { position: relative; z-index: 2; }
 
-  /* Hide the rotating geometric hero-product card when the slide has an
-     image or video background — they'd visually fight with the media. */
-  .hero-bg-image .hero-visual,
-  .hero-bg-video .hero-visual { display: none; }
-  .hero-bg-image .hero-slide-inner,
-  .hero-bg-video .hero-slide-inner { grid-template-columns: 1fr; }
+  /* Original theme: hide the geometric/product column when the slide already
+     has a full-bleed image or video. Templates restyle that column as the
+     CMS photo, so this must not apply when <html data-template> is set.
+     :global() keeps the html:not() unscoped; without it Astro's
+     [data-astro-cid] on .hero-bg-image .hero-visual (0,4,0) beats
+     html[data-template] .hero-bg-image .hero-visual (0,3,1). */
+  :global(html:not([data-template])) .hero-bg-image .hero-visual,
+  :global(html:not([data-template])) .hero-bg-video .hero-visual { display: none; }
+  :global(html:not([data-template])) .hero-bg-image .hero-slide-inner,
+  :global(html:not([data-template])) .hero-bg-video .hero-slide-inner { grid-template-columns: 1fr; }
 
   .hero-slide-inner {
     display: grid;

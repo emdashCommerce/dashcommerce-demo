@@ -96,14 +96,17 @@ html[data-template] .hero-slide {
 }
 html[data-template] :is(.hero-bg-media, .hero-bg-overlay, .hero-accent-bar, .hero-progress) { display: none; }
 html[data-template] .hero-slide-inner,
-html[data-template] .hero-bg-image .hero-slide-inner,
-html[data-template] .hero-bg-video .hero-slide-inner {
+html[data-template] .hero-slide.hero-bg-image .hero-slide-inner,
+html[data-template] .hero-slide.hero-bg-video .hero-slide-inner {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   padding-top: 0;
 }
-html[data-template] .hero-bg-image .hero-visual,
-html[data-template] .hero-bg-video .hero-visual { display: flex; }
+/* Extra .hero-slide class beats Astro's scoped
+   .hero-bg-image[data-astro-cid] .hero-visual[data-astro-cid] { display: none }
+   (0,4,0) with 0,4,1, so the photo column shows on desktop. */
+html[data-template] .hero-slide.hero-bg-image .hero-visual,
+html[data-template] .hero-slide.hero-bg-video .hero-visual { display: flex; }
 html[data-template] .hero-visual-inner {
   position: relative;
   width: 100%;
@@ -147,9 +150,11 @@ html[data-template] .hero-headline { white-space: pre-line; }
 @media (max-width: 900px) {
   html[data-template] .hero-slide-inner.container { padding: 0 max(16px, 1.25rem); gap: 2rem; }
   html[data-template] .hero-slide-inner,
-  html[data-template] .hero-bg-image .hero-slide-inner,
-  html[data-template] .hero-bg-video .hero-slide-inner { grid-template-columns: minmax(0, 1fr); }
-  html[data-template] .hero-visual { display: flex !important; }
+  html[data-template] .hero-slide.hero-bg-image .hero-slide-inner,
+  html[data-template] .hero-slide.hero-bg-video .hero-slide-inner { grid-template-columns: minmax(0, 1fr); }
+  html[data-template] .hero-slide .hero-visual,
+  html[data-template] .hero-slide.hero-bg-image .hero-visual,
+  html[data-template] .hero-slide.hero-bg-video .hero-visual { display: flex; }
   html[data-template] .hero-visual-inner { aspect-ratio: 4 / 3; max-width: 520px; }
 }
 
@@ -160,12 +165,12 @@ html[data-template] .bento-tile:nth-child(2) { background: var(--tile-2, var(--t
 html[data-template] .bento-tile:nth-child(3) { background: var(--tile-3, var(--tile)) !important; }
 html[data-template] .bento-tile:nth-child(4) { background: var(--tile-4, var(--tile)) !important; }
 html[data-template] .bento-overlay { display: none; }
-html[data-template] .bento-tile {
+html[data-template] .bento-grid .bento-tile {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: stretch;
 }
-html[data-template] .bento-img {
+html[data-template] .bento-grid .bento-img {
   display: block;
   position: relative;
   inset: auto;
@@ -185,7 +190,7 @@ html[data-template] .bento-tile .tpl-art {
   z-index: 1;
 }
 html[data-template] .bento-tile:has(.bento-img) .tpl-art { display: none; }
-html[data-template] .bento-body {
+html[data-template] .bento-grid .bento-body {
   position: relative;
   z-index: 2;
   grid-row: 2;
