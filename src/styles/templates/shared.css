@@ -29,12 +29,47 @@ html[data-template] .tpl-art-dot { fill: var(--art-shine, #fff); fill-opacity: .
 html[data-template] .tpl-art-shadow { fill: var(--art-shadow, rgba(0,0,0,.12)); }
 
 /* Image boxes hold the art; drop the original decorations. */
-html[data-template] :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img, .pdp-main-img, .hero-product-img) {
+html[data-template] :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img, .pdp-main-img, .hero-product-img, .journal-card-img, .blog-featured-img, .blog-card-img, .related-card-img) {
   position: relative;
   background: var(--tile) !important;
 }
 html[data-template] :is(.pdp-img-deco, .hero-geo, .product-card-img-overlay) { display: none; }
 html[data-template] .pdp-main-img .tpl-art svg { width: 46%; }
+
+/* Real photos fill the tile. ProductArt is only a fallback — hide it
+   whenever a CMS/product/blog <img> is present in the same box. */
+html[data-template] :is(
+  .product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img,
+  .pdp-main-img, .hero-product-img, .journal-card-img, .blog-featured-img,
+  .blog-card-img, .related-card-img, .bento-tile, .hero-visual-inner
+):has(img) .tpl-art {
+  display: none;
+}
+html[data-template] :is(
+  .product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img,
+  .hero-product-img, .journal-card-img, .blog-featured-img, .blog-card-img,
+  .related-card-img
+) img,
+html[data-template] :is(
+  .bento-img, .hero-visual-photo, .hero-product-photo, .product-card-photo,
+  .cat-card-photo, .journal-card-cover, .blog-featured-cover, .blog-card-cover,
+  .article-hero-img, .related-card-cover, .tag-card-photo, .cc-banner-img,
+  .sh-band-img
+) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+html[data-template] :is(
+  .product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img,
+  .hero-product-img, .journal-card-img, .blog-featured-img, .blog-card-img,
+  .related-card-img
+) img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
 
 /* Product tiles vary their ground by position, so a grid of six
    placeholder drawings doesn't read as one block. */
@@ -43,9 +78,9 @@ html[data-template] :is(.product-grid, .cat-grid, .tag-grid, .related-grid) > :n
 html[data-template] :is(.product-grid, .cat-grid, .tag-grid, .related-grid) > :nth-child(4n) :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img) { background: var(--tile-4, var(--tile)) !important; }
 
 /* ── Home hero: one clear shop window instead of a 92vh slider. ──
-   Slides keep their CMS copy and links; image/video backgrounds give way
-   to the featured product on a flat ground (templates that want media
-   back can re-enable .hero-bg-media). */
+   Copy stays on the template ground so ink is predictable. Full-bleed
+   slide media is clipped here; the same CMS photo is shown in the visual
+   column (see .hero-visual-photo in index.astro) so it is not hidden. */
 html[data-template] .hero-slider {
   height: auto;
   min-height: 0;
@@ -70,9 +105,23 @@ html[data-template] .hero-bg-video .hero-slide-inner {
 html[data-template] .hero-bg-image .hero-visual,
 html[data-template] .hero-bg-video .hero-visual { display: flex; }
 html[data-template] .hero-visual-inner {
+  position: relative;
   width: 100%;
   height: auto;
   aspect-ratio: 5 / 4;
+}
+html[data-template] .hero-visual-inner:has(.hero-visual-photo) {
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+html[data-template] .hero-visual-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
 }
 html[data-template] .hero-product-card {
   position: absolute;
@@ -82,7 +131,7 @@ html[data-template] .hero-product-card {
   flex-direction: column;
   box-shadow: none;
 }
-html[data-template] .hero-product-img { flex: 1; height: auto; }
+html[data-template] .hero-product-img { flex: 1; height: auto; position: relative; min-height: 0; }
 html[data-template] .hero-product-img .tpl-art svg { width: 44%; }
 html[data-template] .hero-product-body {
   flex-direction: row;
@@ -104,23 +153,61 @@ html[data-template] .hero-headline { white-space: pre-line; }
   html[data-template] .hero-visual-inner { aspect-ratio: 4 / 3; max-width: 520px; }
 }
 
-/* Category bento: tiles take template colours; photo tiles keep a
-   legible scrim. */
+/* Category bento: photos stay visible. Copy sits in a solid caption row
+   under the picture (or ProductArt), so nothing collides on the image. */
 html[data-template] .bento-tile { background: var(--tile) !important; }
 html[data-template] .bento-tile:nth-child(2) { background: var(--tile-2, var(--tile)) !important; }
 html[data-template] .bento-tile:nth-child(3) { background: var(--tile-3, var(--tile)) !important; }
 html[data-template] .bento-tile:nth-child(4) { background: var(--tile-4, var(--tile)) !important; }
-html[data-template] .bento-img { display: none; }
 html[data-template] .bento-overlay { display: none; }
+html[data-template] .bento-tile {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+html[data-template] .bento-img {
+  display: block;
+  position: relative;
+  inset: auto;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  z-index: 0;
+}
+html[data-template] .bento-tile .tpl-art {
+  position: relative;
+  inset: auto;
+  grid-row: 1;
+  height: 100%;
+  min-height: 0;
+  z-index: 1;
+}
+html[data-template] .bento-tile:has(.bento-img) .tpl-art { display: none; }
+html[data-template] .bento-body {
+  position: relative;
+  z-index: 2;
+  grid-row: 2;
+  width: 100%;
+  color: var(--tile-ink, var(--text));
+}
 html[data-template] .bento-tile :is(.bento-label, .bento-desc) { color: var(--tile-ink, var(--text)); }
-html[data-template] .bento-body { z-index: 2; }
 html[data-template] .bento-tile .tpl-art svg { width: 44%; }
 html[data-template] .bento-large .tpl-art svg { width: 36%; }
 
-/* Promo / section bands: CMS gradients and photos give way to the
-   template ground so text colours are predictable. */
+/* Promo / section bands: CMS photos stay visible. Copy sits in a solid
+   panel on the template ground so ink does not collide with the media. */
 html[data-template] :is(.sh-band, .cc-banner) { background: var(--band-bg) !important; }
-html[data-template] :is(.sh-band-media, .sh-band-overlay, .cc-banner-media, .cc-banner-overlay) { display: none; }
+html[data-template] :is(.sh-band-media, .cc-banner-media) { display: block; }
+html[data-template] :is(.sh-band-overlay, .cc-banner-overlay) { display: none; }
+html[data-template] .sh-band:has(.sh-band-media) .sh-band-inner,
+html[data-template] .cc-banner:has(.cc-banner-media) .cc-banner-inner {
+  background: var(--band-bg);
+  padding: 1.5rem 1.75rem;
+  max-width: min(36rem, 100%);
+  border-radius: var(--radius-lg);
+}
 html[data-template] :is(.sh-band, .cc-banner) :is(.sh-title, .cc-banner-title) { color: var(--band-ink) !important; }
 html[data-template] :is(.sh-band, .cc-banner) :is(.sh-sub, .cc-banner-body) { color: var(--band-mute) !important; }
 html[data-template] :is(.sh-band, .cc-banner) :is(.sh-eyebrow, .cc-banner-eyebrow, .sh-cta) { color: var(--band-accent) !important; }
@@ -128,13 +215,36 @@ html[data-template] .sh-band .sh-title em { color: inherit !important; }
 html[data-template] .cat-hero { background: var(--hero-bg) !important; }
 html[data-template] .journal-card-img { background: var(--tile-2, var(--tile)) !important; }
 
-/* Blog + article: listing heroes stay on the template ground so dark
-   CMS gradients cannot sit under dark template text. Cover photos in
-   the article hero are dropped the same way home slide media is. */
+/* Blog listing heroes stay on the template ground. Article covers render
+   as a photo above the title, not behind it, so light-theme ink stays
+   readable. */
 html[data-template] :is(.blog-hero, .article-hero) {
   background: var(--hero-bg) !important;
 }
-html[data-template] :is(.article-hero-media, .article-hero-overlay) { display: none; }
+html[data-template] .article-hero:has(.article-hero-media) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 0 3.5rem;
+  min-height: 0;
+}
+html[data-template] .article-hero-media {
+  display: block;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 28rem;
+  overflow: hidden;
+}
+html[data-template] .article-hero-img {
+  position: absolute;
+  inset: 0;
+}
+html[data-template] .article-hero-overlay { display: none; }
+html[data-template] .article-hero:has(.article-hero-media) .article-hero-inner {
+  padding-top: 2.5rem;
+}
 html[data-template] :is(.blog-featured-img, .blog-card-img, .related-card-img) {
   position: relative;
   background: var(--tile) !important;
@@ -143,6 +253,7 @@ html[data-template] .blog-featured-overlay { display: none; }
 html[data-template] .blog-pill {
   background: var(--gold);
   color: var(--accent-on);
+  z-index: 2;
 }
 html[data-template] :is(.blog-title, .article-title, .blog-featured-title, .blog-card-title) {
   color: var(--text);
@@ -183,3 +294,9 @@ html[data-template] .site-header .sbx-cart .dc-cart-count { color: var(--accent-
    them in italic serif). */
 html[data-template] :is(.sh-title, .shop-title) em { font-style: normal !important; }
 html[data-template] .bento-label { overflow-wrap: anywhere; }
+
+/* Badges and the Latest pill sit above photos, never under them. */
+html[data-template] :is(
+  .product-badge-feat, .product-badge-out, .pcard-badge, .cat-badge, .tag-badge,
+  .blog-pill
+) { z-index: 2; }

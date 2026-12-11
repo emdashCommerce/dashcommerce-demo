@@ -20,6 +20,7 @@ import {
 } from "emdash";
 import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
+import { pickProductImage } from "../../lib/product-image";
 
 export const prerender = false;
 
@@ -68,16 +69,6 @@ const otherTagCounts = await Promise.all(
 		}),
 );
 const otherTags = otherTagCounts.filter((t) => t.count > 0);
-
-// First gallery-ish image we can find on a product entry, for product cards.
-type ProductImage = string | import("emdash").MediaValue;
-function pickImage(d: unknown): ProductImage | null {
-	const row = (d ?? {}) as {
-		featured_image?: ProductImage;
-		gallery_2?: ProductImage;
-	};
-	return row.featured_image ?? row.gallery_2 ?? null;
-}
 ---
 
 <Shop
@@ -151,7 +142,7 @@ function pickImage(d: unknown): ProductImage | null {
 					const href  = `/shop/${d.slug ?? p.id}`;
 					const isOut = d.stock_status === "outofstock";
 					const isFeat = Boolean(d.featured);
-					const img = pickImage(d);
+					const img = pickProductImage(d);
 					return (
 						<li>
 							<a

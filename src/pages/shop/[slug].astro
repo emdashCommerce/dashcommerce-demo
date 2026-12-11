@@ -6,6 +6,7 @@ import Shop from "../../layouts/Shop.astro";
 import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/astro/components/ProductDetails.astro";
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
+import { pickProductImage } from "../../lib/product-image";
 
 export const prerender = false;
 
@@ -76,7 +77,7 @@ const canonical     = `${Astro.url.origin}/shop/${d.slug ?? record.id}`;
 const relatedCards = related.map((p) => {
   const pm = p.data.prices as PriceMap;
   const priceEntry = firstCurrency ? pm?.[firstCurrency] : undefined;
-  const img = p.data.featured_image ?? p.data.gallery_2 ?? null;
+  const img = pickProductImage(p.data);
   return {
     href:  `/shop/${p.data.slug ?? p.id}`,
     title: String(p.data.title ?? ""),
