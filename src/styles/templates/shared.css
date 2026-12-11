@@ -1,0 +1,156 @@
+/* ══════════════════════════════════════════════════════════════
+   Storefront templates: shared layer
+   Applies only when <html data-template="…"> is set (see
+   src/lib/templates.ts). The original theme is untouched.
+   Each template file (calm / bold / precision) sets the tokens and
+   look; this file handles structure all three share.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Placeholder product art: hidden in the original theme. */
+.tpl-art { display: none; }
+
+html[data-template] .tpl-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--art-ink, var(--text));
+  pointer-events: none;
+}
+html[data-template] .tpl-art svg { width: 58%; height: auto; overflow: visible; }
+html[data-template] .tpl-art-fill { fill: currentColor; }
+html[data-template] .tpl-art-back { fill: currentColor; opacity: .42; }
+html[data-template] .tpl-art-top { fill: currentColor; opacity: .62; }
+html[data-template] .tpl-art-line { stroke: currentColor; stroke-linecap: round; }
+html[data-template] .tpl-art-shine { stroke: var(--art-shine, #fff); stroke-opacity: .45; stroke-width: 5; stroke-linecap: round; fill: none; }
+html[data-template] .tpl-art-edge { stroke: var(--art-shine, #fff); stroke-opacity: .5; stroke-width: 3.5; stroke-linecap: round; }
+html[data-template] .tpl-art-dot { fill: var(--art-shine, #fff); fill-opacity: .55; }
+html[data-template] .tpl-art-shadow { fill: var(--art-shadow, rgba(0,0,0,.12)); }
+
+/* Image boxes hold the art; drop the original decorations. */
+html[data-template] :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img, .pdp-main-img, .hero-product-img) {
+  position: relative;
+  background: var(--tile) !important;
+}
+html[data-template] :is(.pdp-img-deco, .hero-geo, .product-card-img-overlay) { display: none; }
+html[data-template] .pdp-main-img .tpl-art svg { width: 46%; }
+
+/* Product tiles vary their ground by position, so a grid of six
+   placeholder drawings doesn't read as one block. */
+html[data-template] :is(.product-grid, .cat-grid, .tag-grid, .related-grid) > :nth-child(4n+2) :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img) { background: var(--tile-2, var(--tile)) !important; }
+html[data-template] :is(.product-grid, .cat-grid, .tag-grid, .related-grid) > :nth-child(4n+3) :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img) { background: var(--tile-3, var(--tile)) !important; }
+html[data-template] :is(.product-grid, .cat-grid, .tag-grid, .related-grid) > :nth-child(4n) :is(.product-card-img, .pcard-img, .cat-card-img, .tag-card-img, .related-img) { background: var(--tile-4, var(--tile)) !important; }
+
+/* ── Home hero: one clear shop window instead of a 92vh slider. ──
+   Slides keep their CMS copy and links; image/video backgrounds give way
+   to the featured product on a flat ground (templates that want media
+   back can re-enable .hero-bg-media). */
+html[data-template] .hero-slider {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  display: grid;
+}
+html[data-template] .hero-slide {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  background: var(--hero-bg) !important;
+  padding: clamp(2.5rem, 6vw, 5rem) 0 clamp(4rem, 7vw, 6rem);
+}
+html[data-template] :is(.hero-bg-media, .hero-bg-overlay, .hero-accent-bar, .hero-progress) { display: none; }
+html[data-template] .hero-slide-inner,
+html[data-template] .hero-bg-image .hero-slide-inner,
+html[data-template] .hero-bg-video .hero-slide-inner {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  padding-top: 0;
+}
+html[data-template] .hero-bg-image .hero-visual,
+html[data-template] .hero-bg-video .hero-visual { display: flex; }
+html[data-template] .hero-visual-inner {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+}
+html[data-template] .hero-product-card {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  box-shadow: none;
+}
+html[data-template] .hero-product-img { flex: 1; height: auto; }
+html[data-template] .hero-product-img .tpl-art svg { width: 44%; }
+html[data-template] .hero-product-body {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem 1rem;
+  padding: .9rem 1.1rem;
+}
+html[data-template] .hero-product-type { width: 100%; }
+html[data-template] .hero-controls { bottom: 1.5rem; }
+html[data-template] .hero-headline { white-space: pre-line; }
+
+@media (max-width: 900px) {
+  html[data-template] .hero-slide-inner.container { padding: 0 max(16px, 1.25rem); gap: 2rem; }
+  html[data-template] .hero-slide-inner,
+  html[data-template] .hero-bg-image .hero-slide-inner,
+  html[data-template] .hero-bg-video .hero-slide-inner { grid-template-columns: minmax(0, 1fr); }
+  html[data-template] .hero-visual { display: flex !important; }
+  html[data-template] .hero-visual-inner { aspect-ratio: 4 / 3; max-width: 520px; }
+}
+
+/* Category bento: tiles take template colours; photo tiles keep a
+   legible scrim. */
+html[data-template] .bento-tile { background: var(--tile) !important; }
+html[data-template] .bento-tile:nth-child(2) { background: var(--tile-2, var(--tile)) !important; }
+html[data-template] .bento-tile:nth-child(3) { background: var(--tile-3, var(--tile)) !important; }
+html[data-template] .bento-tile:nth-child(4) { background: var(--tile-4, var(--tile)) !important; }
+html[data-template] .bento-tile:not(:has(.bento-img)) .bento-overlay { display: none; }
+html[data-template] .bento-tile:not(:has(.bento-img)) :is(.bento-label, .bento-desc) { color: var(--tile-ink, var(--text)); }
+
+/* Promo / section bands: CMS gradients and photos give way to the
+   template ground so text colours are predictable. */
+html[data-template] :is(.sh-band, .cc-banner) { background: var(--band-bg) !important; }
+html[data-template] :is(.sh-band-media, .sh-band-overlay, .cc-banner-media, .cc-banner-overlay) { display: none; }
+html[data-template] :is(.sh-band, .cc-banner) :is(.sh-title, .cc-banner-title) { color: var(--band-ink) !important; }
+html[data-template] :is(.sh-band, .cc-banner) :is(.sh-sub, .cc-banner-body) { color: var(--band-mute) !important; }
+html[data-template] :is(.sh-band, .cc-banner) :is(.sh-eyebrow, .cc-banner-eyebrow, .sh-cta) { color: var(--band-accent) !important; }
+html[data-template] .sh-band .sh-title em { color: inherit !important; }
+html[data-template] .cat-hero { background: var(--hero-bg) !important; }
+html[data-template] .journal-card-img { background: var(--tile-2, var(--tile)) !important; }
+
+/* Never scroll sideways on phones. */
+html[data-template] { overflow-x: clip; }
+
+/* Motion: everything still, for people who ask for it. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-template] { scroll-behavior: auto; }
+  html[data-template] *,
+  html[data-template] *::before,
+  html[data-template] *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* Text sitting on the accent colour. The original hard-codes #0b0b0b
+   (dark text on gold); templates set --accent-on to match their accent. */
+html[data-template] :where(
+  .btn-primary, .dc-qty-row > button, .dc-btn-primary, .dc-external-cta,
+  .dc-checkout-button, .filter-tab.active, .journal-all:hover, .newsletter-form button,
+  .co-step-num, .cc-banner-cta-primary, .acc-cta--primary, .skip-link,
+  .blog-chip.is-active em, .bento-tile:hover .bento-arrow, .co-submit, .co-pay-btn
+) { color: var(--accent-on) !important; }
+html[data-template] .filter-tab.active .filter-count { color: inherit; }
+html[data-template] .site-header .sbx-cart .dc-cart-count { color: var(--accent-on); }
+
+/* Second title lines are upright in every template (the original sets
+   them in italic serif). */
+html[data-template] :is(.sh-title, .shop-title) em { font-style: normal !important; }
+html[data-template] .bento-label { overflow-wrap: anywhere; }

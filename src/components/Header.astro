@@ -6,6 +6,7 @@ import CartCount from "./CartCount.astro";
 import { SANDBOXED } from "../lib/edition";
 import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
+import { ORIGINAL_ID, STORE_TEMPLATES, templateHref } from "../lib/templates";
 
 /**
  * Primary storefront navigation.
@@ -24,6 +25,19 @@ import SiteLogo from "./SiteLogo.astro";
  *   (e.g. Sale, New Arrivals).
  */
 const primary = await getMenu("primary");
+
+// Templates menu: switch the whole storefront between the original theme
+// and the three template designs (src/lib/templates.ts). Rendered in code
+// rather than from the CMS menu so it is always present on the demo.
+const activeTemplate =
+  Astro.url.searchParams.get("template") ??
+  Astro.cookies.get("dc_template")?.value ??
+  ORIGINAL_ID;
+const templateLinks = STORE_TEMPLATES.map((t) => ({
+  ...t,
+  href: templateHref(Astro.url, t.id),
+  current: t.id === activeTemplate,
+}));
 const items = primary?.items ?? [];
 
 // Normalise current path for active-state highlighting. Treat `/shop`,
@@ -48,17 +62,100 @@ function isActive(href: string | undefined): boolean {
 
 <header class="site-header" id="site-header">
   <div class="container header-row">
-    <!-- Mobile menu trigger (left) -->
-    <button
-      type="button"
-      class="nav-trigger"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="mobile-nav"
-      data-nav-trigger
-    >
-      <span></span><span></span><span></span>
-    </button>
+    <!-- Mobile menu (left). A <details> element, so it opens and closes
+         without JavaScript; the script below only adds Escape-to-close,
+         close-on-link and the body scroll lock. -->
+    <details class="mobile-nav" data-mobile-nav>
+      <summary class="nav-trigger" aria-label="Menu" data-nav-trigger>
+        <span></span><span></span><span></span>
+      </summary>
+      <div class="mobile-nav-panel">
+        <nav class="mobile-nav-list" aria-label="Main">
+          {items.map((link) => {
+            const hasChildren = link.children && link.children.length > 0;
+            return (
+              <div class="mobile-nav-group">
+                <a
+                  href={link.url}
+                  class={`mobile-nav-link${link.cssClasses?.includes("is-accent") ? " is-accent" : ""}`}
+                  data-nav-close
+                >
+                  {link.label}
+                </a>
+                {hasChildren && (
+                  <div class="mobile-nav-children">
+                    {link.children.map((cat) => (
+                      <Fragment>
+                        <a href={cat.url} class="mobile-nav-sublink" data-nav-close>
+                          <span class={`mobile-nav-dot ${cat.cssClasses ?? ""}`.trim()}></span>
+                          <span>
+                            <strong>{cat.label}</strong>
+                            {cat.titleAttr && <em>{cat.titleAttr}</em>}
+                          </span>
+                        </a>
+                        {cat.children && cat.children.length > 0 && (
+                          <div class="mobile-nav-deep">
+                            {cat.children.map((sub) => (
+                              <Fragment>
+                                <a href={sub.url} class="mobile-nav-deeplink" data-nav-close>
+                                  {sub.label}
+                                </a>
+                                {sub.children && sub.children.length > 0 && (
+                                  <div class="mobile-nav-deeper">
+                                    {sub.children.map((leaf) => (
+                                      <a href={leaf.url} class="mobile-nav-deeplink mobile-nav-deeplink--deep" data-nav-close>
+                                        {leaf.label}
+                                      </a>
+                                    ))}
+                                  </div>
+                                )}
+                              </Fragment>
+                            ))}
+                          </div>
+                        )}
+                      </Fragment>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          <div class="mobile-nav-group">
+            <p class="mobile-nav-link mobile-nav-heading">Templates</p>
+            <div class="mobile-nav-children">
+              {templateLinks.map((t) => (
+                <a
+                  href={t.href}
+                  rel="nofollow"
+                  class={`mobile-nav-sublink tpl-link${t.current ? " is-current" : ""}`}
+                  aria-current={t.current ? "true" : undefined}
+                  data-nav-close
+                >
+                  <span class="tpl-swatch" aria-hidden="true">
+                    {t.swatch.map((c) => <i style={`background:${c}`}></i>)}
+                  </span>
+                  <span>
+                    <strong>{t.name}</strong>
+                    <em>{t.blurb}</em>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </nav>
+
+        <div class="mobile-nav-footer">
+          <a href={SANDBOXED ? "/cart" : "/account"} class="mobile-nav-util" data-nav-close>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            {SANDBOXED ? "Cart" : "Your account"}
+          </a>
+        </div>
+      </div>
+    </details>
 
     <!-- Logo (reads site title / uploaded logo from Site Settings) -->
     <SiteLogo variant="header" class="logo" />
@@ -144,6 +241,40 @@ function isActive(href: string | undefined): boolean {
           </div>
         );
       })}
+
+      <div class="nav-item has-mega nav-item--templates">
+        <button type="button" class="nav-link nav-link--button" aria-haspopup="true">
+          Templates
+          <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+            <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="mega-menu mega-menu--templates" role="region" aria-label="Storefront templates">
+          <div class="mega-inner">
+            <div class="mega-header">
+              <p class="mega-eyebrow">Try a storefront template</p>
+            </div>
+            <div class="tpl-grid">
+              {templateLinks.map((t) => (
+                <a
+                  href={t.href}
+                  rel="nofollow"
+                  class={`tpl-link${t.current ? " is-current" : ""}`}
+                  aria-current={t.current ? "true" : undefined}
+                >
+                  <span class="tpl-swatch" aria-hidden="true">
+                    {t.swatch.map((c) => <i style={`background:${c}`}></i>)}
+                  </span>
+                  <span class="tpl-text">
+                    <strong>{t.name}</strong>
+                    <em>{t.blurb}</em>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </nav>
 
     <!-- Actions -->
@@ -172,83 +303,6 @@ function isActive(href: string | undefined): boolean {
     </div>
   </div>
 </header>
-
-<!-- Mobile slide-in drawer -->
-<div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
-  <div class="mobile-nav-backdrop" data-nav-close></div>
-  <aside class="mobile-nav-panel" aria-label="Main navigation" role="dialog" aria-modal="true">
-    <div class="mobile-nav-head">
-      <SiteLogo variant="header" class="logo" data-nav-close />
-      <button type="button" class="mobile-nav-close" aria-label="Close menu" data-nav-close>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-
-    <nav class="mobile-nav-list" aria-label="Main">
-      {items.map((link) => {
-        const hasChildren = link.children && link.children.length > 0;
-        return (
-          <div class="mobile-nav-group">
-            <a
-              href={link.url}
-              class={`mobile-nav-link${link.cssClasses?.includes("is-accent") ? " is-accent" : ""}`}
-              data-nav-close
-            >
-              {link.label}
-            </a>
-            {hasChildren && (
-              <div class="mobile-nav-children">
-                {link.children.map((cat) => (
-                  <Fragment>
-                    <a href={cat.url} class="mobile-nav-sublink" data-nav-close>
-                      <span class={`mobile-nav-dot ${cat.cssClasses ?? ""}`.trim()}></span>
-                      <span>
-                        <strong>{cat.label}</strong>
-                        {cat.titleAttr && <em>{cat.titleAttr}</em>}
-                      </span>
-                    </a>
-                    {cat.children && cat.children.length > 0 && (
-                      <div class="mobile-nav-deep">
-                        {cat.children.map((sub) => (
-                          <Fragment>
-                            <a href={sub.url} class="mobile-nav-deeplink" data-nav-close>
-                              {sub.label}
-                            </a>
-                            {sub.children && sub.children.length > 0 && (
-                              <div class="mobile-nav-deeper">
-                                {sub.children.map((leaf) => (
-                                  <a href={leaf.url} class="mobile-nav-deeplink mobile-nav-deeplink--deep" data-nav-close>
-                                    {leaf.label}
-                                  </a>
-                                ))}
-                              </div>
-                            )}
-                          </Fragment>
-                        ))}
-                      </div>
-                    )}
-                  </Fragment>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </nav>
-
-    <div class="mobile-nav-footer">
-      <a href={SANDBOXED ? "/cart" : "/account"} class="mobile-nav-util" data-nav-close>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        {SANDBOXED ? "Cart" : "Your account"}
-      </a>
-    </div>
-  </aside>
-</div>
 
 <style>
   /* Category gradient definitions */
@@ -307,9 +361,12 @@ function isActive(href: string | undefined): boolean {
     border-radius: 2px;
     transition: transform .25s var(--ease), opacity .2s;
   }
-  .nav-trigger[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-  .nav-trigger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-  .nav-trigger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+  .nav-trigger { list-style: none; }
+  .nav-trigger::-webkit-details-marker { display: none; }
+  .nav-trigger:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .mobile-nav[open] .nav-trigger span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .mobile-nav[open] .nav-trigger span:nth-child(2) { opacity: 0; }
+  .mobile-nav[open] .nav-trigger span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
 
   /* Logo */
   .logo {
@@ -336,6 +393,7 @@ function isActive(href: string | undefined): boolean {
   }
 
   .nav-item { position: relative; }
+  .nav-link--button { background: none; border: 0; font: inherit; font-size: .88rem; font-weight: 500; }
 
   .nav-link {
     display: inline-flex; align-items: center; gap: .3rem;
@@ -555,55 +613,52 @@ function isActive(href: string | undefined): boolean {
     font-size: .65rem; font-weight: 700; line-height: 1.1rem; text-align: center;
   }
 
-  /* Mobile drawer */
-  .mobile-nav {
-    position: fixed; inset: 0;
-    z-index: 300;
-    display: none;
-  }
-  .mobile-nav[data-open="true"] { display: block; }
-
-  .mobile-nav-backdrop {
-    position: absolute; inset: 0;
-    background: rgba(0, 0, 0, .55);
-    backdrop-filter: blur(4px);
-    opacity: 0;
-    transition: opacity .25s var(--ease);
-  }
-  .mobile-nav[data-open="true"] .mobile-nav-backdrop { opacity: 1; }
-
+  /* Mobile menu: <details> whose panel drops below the sticky header.
+     The header is the containing block (position: sticky), so the panel
+     spans the full width and the trigger (now an ×) stays tappable. */
+  .mobile-nav { display: none; }
   .mobile-nav-panel {
     position: absolute;
-    top: 0; left: 0; bottom: 0;
-    width: min(88vw, 360px);
+    top: 100%; left: 0; right: 0;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--bg-2, #111);
-    border-right: 1px solid var(--border-mid);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-mid);
+    box-shadow: 0 24px 48px rgba(0,0,0,.45);
     display: flex;
     flex-direction: column;
-    transform: translateX(-100%);
-    transition: transform .28s var(--ease);
-    overflow-y: auto;
   }
-  .mobile-nav[data-open="true"] .mobile-nav-panel { transform: translateX(0); }
+  .mobile-nav-heading { margin: 0; }
+  .tpl-link.is-current strong::after { content: " · current"; font-weight: 400; color: var(--text-muted); }
 
-  .mobile-nav-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .mobile-nav-close {
-    width: 36px; height: 36px;
-    display: flex; align-items: center; justify-content: center;
-    background: transparent;
+  /* Templates dropdown (desktop) */
+  .mega-menu--templates { width: min(560px, 90vw); }
+  .tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .tpl-grid .tpl-link {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    color: var(--text-mid);
-    cursor: pointer;
-    transition: color .2s, background .2s, border-color .2s;
+    text-decoration: none;
+    transition: border-color .2s, background .2s;
   }
-  .mobile-nav-close:hover { color: var(--text); background: var(--surface); }
+  .tpl-grid .tpl-link:hover { background: var(--surface); border-color: var(--border-mid); }
+  .tpl-grid .tpl-link.is-current { border-color: var(--gold); }
+  .tpl-text { display: flex; flex-direction: column; min-width: 0; }
+  .tpl-text strong { font-size: .9rem; font-weight: 600; color: var(--text); }
+  .tpl-text em { font-style: normal; font-size: .78rem; color: var(--text-muted); }
+  .tpl-swatch {
+    flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    width: 42px; height: 32px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-mid);
+  }
+  .tpl-swatch i { display: block; }
+  .mobile-nav-sublink .tpl-swatch { width: 32px; }
 
   .mobile-nav-list {
     display: flex;
@@ -717,6 +772,7 @@ function isActive(href: string | undefined): boolean {
   @media (max-width: 900px) {
     .header-row { gap: 1rem; }
     .main-nav { display: none; }
+    .mobile-nav { display: block; }
     .nav-trigger { display: flex; }
     .logo { margin-right: auto; }
     .header-actions { margin-left: 0; }
@@ -727,6 +783,8 @@ function isActive(href: string | undefined): boolean {
   @media (min-width: 901px) {
     .mobile-nav { display: none !important; }
   }
+  /* The header's blur would otherwise sit under the open panel. */
+  :global(.site-header:has(.mobile-nav[open])) { background: var(--bg-2, #111); }
 
   /* Lock body scroll when drawer is open */
   :global(body.nav-open) { overflow: hidden; }
@@ -795,35 +853,24 @@ function isActive(href: string | undefined): boolean {
     { passive: true },
   );
 
-  // Mobile drawer: open / close / close on Escape / close on link click
-  const drawer = document.querySelector<HTMLElement>("[data-mobile-nav]");
-  const trigger = document.querySelector<HTMLButtonElement>("[data-nav-trigger]");
-  if (drawer && trigger) {
-    const open = () => {
-      drawer.hidden = false;
-      // Defer by a frame so the CSS transition can animate
-      requestAnimationFrame(() => {
-        drawer.dataset.open = "true";
-      });
-      trigger.setAttribute("aria-expanded", "true");
-      document.body.classList.add("nav-open");
-    };
-    const close = () => {
-      drawer.dataset.open = "false";
-      trigger.setAttribute("aria-expanded", "false");
-      document.body.classList.remove("nav-open");
-      // Hide after the transition finishes so screen readers ignore it.
-      window.setTimeout(() => { drawer.hidden = true; }, 300);
-    };
-
-    trigger.addEventListener("click", () => {
-      if (trigger.getAttribute("aria-expanded") === "true") close(); else open();
-    });
-    document.querySelectorAll<HTMLElement>("[data-nav-close]").forEach((el) => {
-      el.addEventListener("click", close);
+  // Mobile menu (<details>): progressive extras only. Opening/closing
+  // works natively without this script.
+  const menu = document.querySelector<HTMLDetailsElement>("[data-mobile-nav]");
+  if (menu) {
+    const sync = () => document.body.classList.toggle("nav-open", menu.open);
+    menu.addEventListener("toggle", sync);
+    menu.querySelectorAll<HTMLElement>("[data-nav-close]").forEach((el) => {
+      el.addEventListener("click", () => { menu.open = false; });
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && trigger.getAttribute("aria-expanded") === "true") close();
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector<HTMLElement>("summary")?.focus();
+      }
+    });
+    // Close if the viewport grows past the mobile breakpoint.
+    window.matchMedia("(min-width: 901px)").addEventListener("change", (m) => {
+      if (m.matches) menu.open = false;
     });
   }
 </script>

@@ -18,6 +18,7 @@ import {
 	getTaxonomyTerms,
 	getTerm,
 } from "emdash";
+import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 
 export const prerender = false;
@@ -159,7 +160,7 @@ function pickImage(d: unknown): ProductImage | null {
 								aria-label={`${d.title}${price ? ` — ${price}` : ""}`}
 							>
 								<div class="tag-card-img" style={`background: ${grad};`}>
-									{img && (
+									{img ? (
 										<Image
 											image={img}
 											alt=""
@@ -167,6 +168,8 @@ function pickImage(d: unknown): ProductImage | null {
 											loading="lazy"
 											decoding="async"
 										/>
+									) : (
+										<ProductArt type={type} title={String(d.title ?? "")} />
 									)}
 									{isOut  && <span class="tag-badge tag-badge-out">Sold out</span>}
 									{isFeat && <span class="tag-badge tag-badge-feat">Featured</span>}

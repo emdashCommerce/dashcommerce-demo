@@ -4,6 +4,7 @@ import { getEmDashCollection, getEntryTerms } from "emdash";
 import { Image } from "emdash/ui";
 import Banner from "../components/Banner.astro";
 import SectionHeader from "../components/SectionHeader.astro";
+import ProductArt from "../components/ProductArt.astro";
 import Shop from "../layouts/Shop.astro";
 import { getSiteMeta } from "../lib/site-meta";
 
@@ -449,7 +450,7 @@ const marqueeLoop = marqueeItems.length
               <div class="hero-geo hero-geo-3"></div>
               {featured && (
                 <a href={featuredSlug} class="hero-product-card">
-                  <div class="hero-product-img" style={`background: ${featuredGrad};`}></div>
+                  <div class="hero-product-img" style={`background: ${featuredGrad};`}><ProductArt type={featuredType} title={featuredTitle} /></div>
                   <div class="hero-product-body">
                     <span class="hero-product-type">{featuredType}</span>
                     <strong class="hero-product-title">{featuredTitle}</strong>
@@ -545,6 +546,7 @@ const marqueeLoop = marqueeItems.length
             <div class="product-card-img" style={`background: ${c.grad};`}>
               {c.isOut  && <span class="product-badge-out">Sold out</span>}
               {c.isFeat && <span class="product-badge-feat">Featured</span>}
+              <ProductArt type={c.type} title={c.title} />
               <div class="product-card-img-overlay"></div>
             </div>
             <div class="product-card-body">
