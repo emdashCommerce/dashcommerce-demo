@@ -10,6 +10,8 @@ Patches are version-exact (Bun `patchedDependencies` keys include the resolved v
 
 Patches target hashed dist filenames, so they only apply to that exact version. Every EmDash release renames these chunks, patch releases included (1.3.0 to 1.3.1 renamed `routes-*` and `http-route-dispatch-*`), so `emdash@1.7.2` will not pick up the 1.7.1 patch. When the installed EmDash is in the supported range but has no shipped patch, DashCommerce prints a loud warning in the dev/build terminal (from `dashcommerce()` in `astro.config`) and again at plugin init.
 
+The 1.7.1 patch also guards `PluginStorageRepository` JSON parsing (`dist/context-*.mjs` and the matching TypeScript source). On Neon Postgres `_plugin_storage.data` is `jsonb`, so `pg` already returns an object; unconditional `JSON.parse(row.data)` throws `SyntaxError: "[object Object]" is not valid JSON` and 500s `cart/shipping-methods` and `admin/shipping`.
+
 This repo applies the matching file on npm install via `postinstall` (`patch -p1`), which is how Railway builds it. Bun users can use `patchedDependencies` instead.
 
 ## Why Patches Are Required
@@ -68,9 +70,10 @@ After applying the patch, verify it worked:
 ```sh
 grep "request.clone().json()" node_modules/emdash/dist/routes-*.mjs
 grep "result.data.clone" node_modules/emdash/dist/http-route-dispatch-*.mjs
+grep 'typeof row.data === "string" ? JSON.parse(row.data)' node_modules/emdash/dist/context-*.mjs
 ```
 
-Both should return matches. If not, the patch was not applied.
+All three should return matches. If not, the patch was not applied.
 
 ## What Breaks Without the Patch?
 
