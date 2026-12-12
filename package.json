@@ -35,6 +35,8 @@
 		"@aws-sdk/client-s3": "^3.1189.0",
 		"@aws-sdk/s3-request-presigner": "^3.1189.0",
 		"@dashcommerce/core": "^0.6.0",
+		"@dashcommerce/mailer": "file:./vendor/dashcommerce-mailer-0.1.0.tgz",
+		"@dashcommerce/newsletter": "file:./vendor/dashcommerce-newsletter-0.1.0.tgz",
 		"@emdash-cms/cloudflare": "^1.7.1",
 		"@stripe/react-stripe-js": "^6.0.0",
 		"@stripe/stripe-js": "^9.0.0",

@@ -5,7 +5,7 @@
 		"buildCommand": "npm run build"
 	},
 	"deploy": {
-		"startCommand": "HOST=0.0.0.0 npm start",
+		"startCommand": "HOST=0.0.0.0 sh scripts/railway-start.sh",
 		"healthcheckPath": "/",
 		"healthcheckTimeout": 60,
 		"restartPolicyType": "ON_FAILURE",

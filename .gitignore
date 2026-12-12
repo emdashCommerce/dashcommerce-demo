@@ -14,3 +14,7 @@ uploads/*
 *.log
 .env
 .env.local
+# Vendored unpublished DashCommerce packages for Railway preview installs.
+# Do not ignore vendor/*.tgz - Railpack needs them during npm install.
+!vendor/
+!vendor/*.tgz

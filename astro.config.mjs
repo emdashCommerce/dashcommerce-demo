@@ -4,6 +4,8 @@ import node from "@astrojs/node";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { dashcommerce } from "@dashcommerce/core";
+import { mailer } from "@dashcommerce/mailer/plugin";
+import { newsletter } from "@dashcommerce/newsletter/plugin";
 import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
 import { defineConfig, envField, passthroughImageService } from "astro/config";
 import emdash, { local, s3 } from "emdash/astro";
@@ -161,7 +163,11 @@ export default defineConfig({
 		emdash({
 			database,
 			storage,
-			plugins: edition === "native" ? [dashcommerce()] : [],
+			plugins: [
+				...(edition === "native" ? [dashcommerce()] : []),
+				mailer(),
+				newsletter(),
+			],
 			// Registry installs need a sandbox runner. On Cloudflare this is
 			// the Worker Loader runner, which needs the LOADER binding in
 			// wrangler.jsonc (paid plan); without it sandbox() returns
