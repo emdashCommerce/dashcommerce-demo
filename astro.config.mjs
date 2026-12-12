@@ -1,9 +1,10 @@
-import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { dashcommerce } from "@dashcommerce/core";
+import { mailer } from "@dashcommerce/mailer/plugin";
+import { newsletter } from "@dashcommerce/newsletter/plugin";
 import { d1, r2, sandbox } from "@emdash-cms/cloudflare";
 import { defineConfig, envField, passthroughImageService } from "astro/config";
 import emdash, { local, s3 } from "emdash/astro";
@@ -26,31 +27,6 @@ const edition =
 
 const adapter =
 	target === "cloudflare" ? cloudflare() : node({ mode: "standalone" });
-
-const coreIntervalLabel = fileURLToPath(
-	new URL("./src/lib/interval-label.ts", import.meta.url),
-);
-
-/**
- * @dashcommerce/core@0.6.0's SubscriptionPortalIsland imports
- * `../../subscriptions/interval-label`, which is not in the published
- * package (`files` only includes `src/astro`). Point that specifier at
- * the local copy so Node and Cloudflare builds can resolve it.
- */
-function resolveCoreIntervalLabel() {
-	return {
-		name: "resolve-core-interval-label",
-		resolveId(source, importer) {
-			if (
-				source.endsWith("subscriptions/interval-label") &&
-				importer?.includes("@dashcommerce/core")
-			) {
-				return coreIntervalLabel;
-			}
-			return null;
-		},
-	};
-}
 
 /**
  * EmDash 1.5–1.7.1 re-exports CAPABILITY_RENAMES (and related helpers)
@@ -161,7 +137,11 @@ export default defineConfig({
 		emdash({
 			database,
 			storage,
-			plugins: edition === "native" ? [dashcommerce()] : [],
+			plugins: [
+				...(edition === "native" ? [dashcommerce()] : []),
+				mailer(),
+				newsletter(),
+			],
 			// Registry installs need a sandbox runner. On Cloudflare this is
 			// the Worker Loader runner, which needs the LOADER binding in
 			// wrangler.jsonc (paid plan); without it sandbox() returns
@@ -173,10 +153,7 @@ export default defineConfig({
 	],
 	devToolbar: { enabled: false },
 	vite: {
-		plugins: [
-			resolveCoreIntervalLabel(),
-			...(target === "node" ? [fixEmdashCapabilityRenames()] : []),
-		],
+		plugins: [...(target === "node" ? [fixEmdashCapabilityRenames()] : [])],
 		// Pre-bundle the Stripe packages checkout imports lazily. Without this,
 		// Vite finds them on the first /checkout visit, re-optimises and reloads,
 		// and the open admin tab mixes old and new React chunks ("Invalid hook call").

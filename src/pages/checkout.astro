@@ -1,12 +1,12 @@
 ---
 import { getPluginSetting } from "emdash";
 import { getPaymentProvider } from "@dashcommerce/core/payment-provider";
+import { COUNTRY_TABLE } from "@dashcommerce/core/astro";
 import Shop from "../layouts/Shop.astro";
 import CheckoutForm from "@dashcommerce/core/astro/components/CheckoutForm.astro";
 import CheckoutSidebar from "@dashcommerce/core/astro/components/CheckoutSidebar.astro";
 import HostedCheckoutForm from "@dashcommerce/core/astro/components/HostedCheckoutForm.astro";
 import { SANDBOXED } from "../lib/edition";
-import { ISO_COUNTRIES, resolveCheckoutCountry } from "../lib/iso-countries";
 
 export const prerender = false;
 
@@ -27,7 +27,7 @@ const checkoutModeSetting = (await getPluginSetting("dashcommerce", "checkoutMod
 const checkoutMode: "hosted" | "embedded" = checkoutModeSetting ?? "hosted";
 // Where the shop is based (Settings → Store). Checkout starts on it.
 const storeCountry = ((await getPluginSetting("dashcommerce", "storeCountry")) as string | null | undefined) ?? undefined;
-const selectedCountry = resolveCheckoutCountry(storeCountry);
+const selectedCountry = (storeCountry ?? "US").toUpperCase();
 
 // The active payment provider: Stripe unless another one is chosen in
 // DashCommerce settings. Gateway packages register themselves at runtime.
@@ -105,7 +105,6 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
       )}
 
       {canCheckout && !useStripeElements && (
-        <>
         <HostedCheckoutForm
           providerId={providerId}
           providerLabel={providerLabel}
@@ -113,15 +112,6 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
           onPage={checkoutMode === "embedded" && provider?.checkoutStyles?.includes("on_page") === true}
           defaultCountry={storeCountry}
         />
-        {/* @dashcommerce/core@0.6.0 still renders #hc-country / #hc-details-country
-            as text inputs. Upgrade them in place so hosted checkout on
-            demo.dashcommerce.dev gets a country dropdown now. Once 0.6.1 ships
-            <select>s, this is a no-op. */}
-        <script is:inline type="application/json" id="dc-iso-countries" set:html={JSON.stringify({
-          countries: ISO_COUNTRIES,
-          defaultCountry: selectedCountry,
-        })} />
-        </>
       )}
 
       {canCheckout && useStripeElements && (
@@ -174,8 +164,8 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
             <label class="co-label">
               <span>Country</span>
               <select required id="country" autocomplete="shipping country">
-                {ISO_COUNTRIES.map(([code, name]) => (
-                  <option value={code} selected={code === selectedCountry}>{name}</option>
+                {COUNTRY_TABLE.map((c) => (
+                  <option value={c.code} selected={c.code === selectedCountry}>{c.name}</option>
                 ))}
               </select>
             </label>
@@ -220,8 +210,8 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
             <label class="co-label">
               <span>Country</span>
               <select id="bCountry" autocomplete="billing country">
-                {ISO_COUNTRIES.map(([code, name]) => (
-                  <option value={code} selected={code === selectedCountry}>{name}</option>
+                {COUNTRY_TABLE.map((c) => (
+                  <option value={c.code} selected={c.code === selectedCountry}>{c.name}</option>
                 ))}
               </select>
             </label>
@@ -432,75 +422,6 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
 
 <script>
   type FormControl = HTMLInputElement | HTMLSelectElement;
-
-  /**
-   * @dashcommerce/core@0.6.0 still renders #hc-country / #hc-details-country
-   * as text inputs. Upgrade them in place so hosted checkout on
-   * demo.dashcommerce.dev gets a country dropdown now. Once 0.6.1 ships
-   * <select>s, this is a no-op. Runs in this deferred module so
-   * HostedCheckoutForm can set `required` on the original inputs first.
-   */
-  (function upgradeHostedCountryInputs() {
-    const payloadEl = document.getElementById("dc-iso-countries");
-    if (!payloadEl?.textContent) return;
-    let payload: { countries?: Array<[string, string]>; defaultCountry?: string };
-    try {
-      payload = JSON.parse(payloadEl.textContent) as typeof payload;
-    } catch {
-      return;
-    }
-    const countries = payload.countries ?? [];
-    const hostedDefaultCountry = payload.defaultCountry ?? "US";
-
-    const upgrade = (id: string) => {
-      const input = document.getElementById(id);
-      if (!(input instanceof HTMLInputElement)) return;
-
-      const select = document.createElement("select");
-      for (const attr of input.getAttributeNames()) {
-        if (attr === "maxlength" || attr === "type" || attr === "placeholder" || attr === "value") continue;
-        const value = input.getAttribute(attr);
-        if (value !== null) select.setAttribute(attr, value);
-      }
-      select.id = input.id || id;
-      if (input.name) select.name = input.name;
-      select.required = input.required;
-      select.disabled = input.disabled;
-      select.className = input.className;
-      select.style.cssText = input.style.cssText;
-
-      const current = (input.value || hostedDefaultCountry).trim().toUpperCase();
-      let matched = false;
-      for (const [code, name] of countries) {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = name;
-        if (code === current) {
-          opt.selected = true;
-          matched = true;
-        }
-        select.appendChild(opt);
-      }
-      if (current && !matched) {
-        const extra = document.createElement("option");
-        extra.value = current;
-        extra.textContent = current;
-        extra.selected = true;
-        select.appendChild(extra);
-      }
-
-      const caption = input.closest("label")?.querySelector("span");
-      if (caption) caption.textContent = "Country";
-      if (input.closest("[hidden]")) select.required = false;
-
-      input.replaceWith(select);
-      select.dispatchEvent(new Event("input", { bubbles: true }));
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    };
-
-    upgrade("hc-country");
-    upgrade("hc-details-country");
-  })();
 
   // Bail early when the page is rendered in hosted mode — the DOM
   // this script drives (contact form, payment step) only exists on
