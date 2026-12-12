@@ -1,6 +1,6 @@
 # @dashcommerce/starter
 
-**v0.3.14** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.7 and **`@dashcommerce/core@0.6.0`**. Every feature category the core plugin ships is exercised by a real page.
+**v0.3.15** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.7 and **`@dashcommerce/core@0.7.0`**. Every feature category the core plugin ships is exercised by a real page.
 
 **Live demo:** [demo.dashcommerce.dev](https://demo.dashcommerce.dev) · **Templates:** [dashcommerce.dev/templates](https://dashcommerce.dev/templates)
 
@@ -69,7 +69,7 @@ Mounts alongside at `/_emdash/admin` with the full EmDash surface plus DashComme
 3. Stripe test card: `4242 4242 4242 4242`, any future expiry, any CVC.
 4. Redirect lands on `/thank-you/…`. The page polls `/orders/by-draft?id=…` every 800ms until the webhook fires.
 5. Check `/_emdash/admin/plugins/dashcommerce/orders` — order is listed with a green **Paid** badge.
-6. Receipt email fires (check terminal for the console transport, or an inbox if SMTP is wired).
+6. Receipt email fires (check terminal for the console transport, or an inbox if SMTP / Resend / Postmark / SES is wired - see [Transactional email](#transactional-email)).
 
 ### Refund path
 
@@ -78,6 +78,32 @@ Open the order in admin → **Refund** → full or partial → confirm. Order fl
 ### Subscriptions
 
 Add `SUB-001` (Monthly Box) to cart → checkout. Stripe creates a Subscription with a 7-day trial. The `/subscriptions/[token]` page gives the customer self-service controls. `invoice.payment_succeeded` on cycle invoices triggers the renewal email; `invoice.payment_failed` starts the dunning flow.
+
+## Newsletter
+
+The footer form posts to `/api/newsletter/subscribe` (`@dashcommerce/newsletter`). JavaScript sends the form and shows the result in place. Without JavaScript the form POSTs and redirects back with `?newsletter=subscribed` (or `pending` / `already` / `error`).
+
+Set credentials in EmDash admin (**Plugins → Newsletter**) or with env vars. Admin storage is read first; env is the fallback. Saving secrets in admin needs `DASHCOMMERCE_SECRET_KEY` (or `EMDASH_AUTH_SECRET`).
+
+| Variable | Adapter |
+|---|---|
+| `GUDLETTER_FORM_ENDPOINT` | GudLetter public form (`https://gudletter.com/f/<id>` or `…/f/<id>/json`) or `https://gudletter.com/api/v1/publications/<id>/contacts`. Optional `GUDLETTER_API_KEY` (`gl_live_…`). `GUDLETTER_PUBLICATION_ID` + the API key call `POST /api/v1/subscriptions` |
+| `NEWSLETTER_WEBHOOK_URL` | POST `{ email, name?, source?, metadata? }` to Buttondown, ConvertKit, Mailchimp, or your own endpoint. Optional `NEWSLETTER_WEBHOOK_BEARER` or `NEWSLETTER_WEBHOOK_HEADER` + `NEWSLETTER_WEBHOOK_HEADER_VALUE` |
+
+If neither is set, the store still boots. The form stays on the page and the API answers **503** with a setup message instead of a 500. In `astro dev` a short hint is shown under the form.
+
+## Transactional email
+
+Order receipts, refunds, dunning, abandoned-cart reminders and the rest still go through EmDash's `ctx.email.send` from `@dashcommerce/core`. `@dashcommerce/mailer` is registered alongside core so store owners can pick Resend, Postmark, Amazon SES, SMTP, or the console logger in **Plugins → Mailer**. Saving API keys there needs `DASHCOMMERCE_SECRET_KEY` (or `EMDASH_AUTH_SECRET`). Unset keys fall back to the console transport so a fresh install still boots.
+
+| Variable | Provider |
+|---|---|
+| `MAILER_PROVIDER` | `resend` \| `postmark` \| `ses` \| `smtp` \| `console` (inferred from keys if unset) |
+| `MAIL_FROM` / `EMAIL_FROM` | From address |
+| `RESEND_API_KEY` | Resend |
+| `POSTMARK_SERVER_TOKEN` | Postmark |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` | Amazon SES v2 (SigV4, no AWS SDK) |
+| `SMTP_URL` | Node only; install `nodemailer`. Not for Cloudflare Workers |
 
 ## Demo seed catalog
 
