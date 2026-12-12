@@ -57,7 +57,10 @@ function resolveCoreIntervalLabel() {
  * from @emdash-cms/plugin-types. Vite's Node SSR bundle turns
  * `export { CAPABILITY_RENAMES }` into `const index = { CAPABILITY_RENAMES }`
  * without importing the binding, so every route throws ReferenceError.
- * Inject the real import into chunks that use the name without defining it.
+ * Inject the real import into SSR chunks that use the name without defining it.
+ * Keep this plugin on the server graph only: renderChunk runs after bundling,
+ * so a bare `@emdash-cms/plugin-types` import in the admin client bundle
+ * never resolves in the browser.
  * Do not externalize the whole `emdash` package: `emdash/ui` is
  * TypeScript/Astro source that still has to compile.
  */
@@ -76,11 +79,21 @@ function importedOrDefined(code, name) {
 }
 
 function fixEmdashCapabilityRenames() {
+	// Default to injecting: the SSR CAPABILITY_RENAMES crash is worse than a
+	// no-op. Skip only when Vite tells us this is the browser client build.
+	let ssrBuild = true;
 	return {
 		name: "fix-emdash-capability-renames",
 		apply: "build",
 		enforce: "post",
-		renderChunk(code) {
+		config(_config, env) {
+			if (typeof env.isSsrBuild === "boolean") {
+				ssrBuild = env.isSsrBuild;
+			}
+		},
+		renderChunk(code, chunk) {
+			if (!ssrBuild) return null;
+			if (chunk?.fileName?.includes("_astro/")) return null;
 			const missing = EMDASH_PLUGIN_TYPE_REEXPORTS.filter(
 				(name) => code.includes(name) && !importedOrDefined(code, name),
 			);
@@ -171,6 +184,11 @@ export default defineConfig({
 			include: ["@stripe/react-stripe-js", "@stripe/stripe-js"],
 		},
 		ssr: {
+			// Keep plugin-types external for Node SSR so the post plugin can
+			// inject a resolvable named import. Do not put it on
+			// build.rollupOptions.external: that list also applies to the
+			// browser client build, and a bare specifier there leaves
+			// /_emdash/admin/login stuck on "Loading EmDash...".
 			...(target === "node" ? { external: ["@emdash-cms/plugin-types"] } : {}),
 		},
 		build: {
@@ -181,12 +199,7 @@ export default defineConfig({
 				// in the Cloudflare Workers runtime and should be treated as external.
 				external:
 					target === "node"
-						? [
-								"cloudflare:sockets",
-								"cloudflare:email",
-								/^cloudflare:/,
-								"@emdash-cms/plugin-types",
-							]
+						? ["cloudflare:sockets", "cloudflare:email", /^cloudflare:/]
 						: [],
 			},
 		},
