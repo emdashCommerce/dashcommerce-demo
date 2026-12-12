@@ -7,6 +7,8 @@ import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/a
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { pickProductImage } from "../../lib/product-image";
+import { formatPrice } from "../../lib/price";
+import { shopperCurrency } from "@dashcommerce/core/astro";
 
 export const prerender = false;
 
@@ -70,13 +72,17 @@ const typeGrad: Record<string, string> = {
 const getGrad = (type?: string) => (type && typeGrad[type as string]) ?? typeGrad.simple;
 
 const priceMap = (d.prices ?? {}) as Record<string, { amount: number; compareAtAmount?: number }>;
-const firstCurrency = Object.keys(priceMap)[0];
-const firstPrice    = firstCurrency ? priceMap[firstCurrency] : undefined;
 const canonical     = `${Astro.url.origin}/shop/${d.slug ?? record.id}`;
+
+const currency = await shopperCurrency(Astro.cookies);
+// The JSON-LD offer must match the price the page shows: the shopper's
+// currency (or the shop's default), as ProductDetails uses. No price in
+// that currency means no offer.
+const offerCurrency = currency ?? Object.keys(priceMap)[0];
+const offerPrice    = offerCurrency ? priceMap[offerCurrency] : undefined;
 
 const relatedCards = related.map((p) => {
   const pm = p.data.prices as PriceMap;
-  const priceEntry = firstCurrency ? pm?.[firstCurrency] : undefined;
   const img = pickProductImage(p.data);
   return {
     href:  `/shop/${p.data.slug ?? p.id}`,
@@ -84,9 +90,7 @@ const relatedCards = related.map((p) => {
     type:  String(p.data.type ?? "simple"),
     grad:  getGrad(String(p.data.type)),
     image: img ?? null,
-    price: priceEntry && firstCurrency
-      ? new Intl.NumberFormat("en-US", { style: "currency", currency: firstCurrency }).format(priceEntry.amount / 100)
-      : null,
+    price: formatPrice(pm, currency),
   };
 });
 
@@ -100,12 +104,12 @@ const jsonLd = JSON.stringify({
     ? { description: typeof d.description === "string" ? d.description : "See product page for details." }
     : {}),
   url: canonical,
-  ...(firstPrice && firstCurrency
+  ...(offerPrice && offerCurrency
     ? {
         offers: {
           "@type": "Offer",
-          priceCurrency: firstCurrency,
-          price: (firstPrice.amount / 100).toFixed(2),
+          priceCurrency: offerCurrency,
+          price: (offerPrice.amount / 100).toFixed(2),
           availability: d.stock_status === "outofstock"
             ? "https://schema.org/OutOfStock"
             : "https://schema.org/InStock",
@@ -223,7 +227,7 @@ const metaDescription = descStr.length > 0
       {SANDBOXED ? (
         <SandboxedProductInfo id={productDbId} data={d as unknown as Record<string, unknown>} />
       ) : (
-        <ProductDetails product={record as unknown as ProductDetailsProduct} />
+        <ProductDetails product={record as unknown as ProductDetailsProduct} currency={currency} />
       )}
     </div>
   </div>
