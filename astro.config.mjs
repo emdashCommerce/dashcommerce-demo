@@ -52,6 +52,47 @@ function resolveCoreIntervalLabel() {
 	};
 }
 
+/**
+ * EmDash 1.5–1.7.1 re-exports CAPABILITY_RENAMES (and related helpers)
+ * from @emdash-cms/plugin-types. Vite's Node SSR bundle turns
+ * `export { CAPABILITY_RENAMES }` into `const index = { CAPABILITY_RENAMES }`
+ * without importing the binding, so every route throws ReferenceError.
+ * Inject the real import into chunks that use the name without defining it.
+ * Do not externalize the whole `emdash` package: `emdash/ui` is
+ * TypeScript/Astro source that still has to compile.
+ */
+const EMDASH_PLUGIN_TYPE_REEXPORTS = [
+	"CAPABILITY_RENAMES",
+	"isDeprecatedCapability",
+	"normalizeCapabilities",
+	"normalizeCapability",
+];
+
+function importedOrDefined(code, name) {
+	return (
+		new RegExp(`import\\s*\\{[^}]*\\b${name}\\b`).test(code) ||
+		new RegExp(`(?:const|let|var|function)\\s+${name}\\b`).test(code)
+	);
+}
+
+function fixEmdashCapabilityRenames() {
+	return {
+		name: "fix-emdash-capability-renames",
+		apply: "build",
+		enforce: "post",
+		renderChunk(code) {
+			const missing = EMDASH_PLUGIN_TYPE_REEXPORTS.filter(
+				(name) => code.includes(name) && !importedOrDefined(code, name),
+			);
+			if (missing.length === 0) return null;
+			return {
+				code: `import { ${missing.join(", ")} } from "@emdash-cms/plugin-types";\n${code}`,
+				map: null,
+			};
+		},
+	};
+}
+
 const database =
 	target === "cloudflare"
 		? d1({ binding: "DB" })
@@ -119,12 +160,18 @@ export default defineConfig({
 	],
 	devToolbar: { enabled: false },
 	vite: {
-		plugins: [resolveCoreIntervalLabel()],
+		plugins: [
+			resolveCoreIntervalLabel(),
+			...(target === "node" ? [fixEmdashCapabilityRenames()] : []),
+		],
 		// Pre-bundle the Stripe packages checkout imports lazily. Without this,
 		// Vite finds them on the first /checkout visit, re-optimises and reloads,
 		// and the open admin tab mixes old and new React chunks ("Invalid hook call").
 		optimizeDeps: {
 			include: ["@stripe/react-stripe-js", "@stripe/stripe-js"],
+		},
+		ssr: {
+			...(target === "node" ? { external: ["@emdash-cms/plugin-types"] } : {}),
 		},
 		build: {
 			rollupOptions: {
@@ -134,7 +181,12 @@ export default defineConfig({
 				// in the Cloudflare Workers runtime and should be treated as external.
 				external:
 					target === "node"
-						? ["cloudflare:sockets", "cloudflare:email", /^cloudflare:/]
+						? [
+								"cloudflare:sockets",
+								"cloudflare:email",
+								/^cloudflare:/,
+								"@emdash-cms/plugin-types",
+							]
 						: [],
 			},
 		},
