@@ -7,7 +7,9 @@ import SectionHeader from "../components/SectionHeader.astro";
 import ProductArt from "../components/ProductArt.astro";
 import Shop from "../layouts/Shop.astro";
 import { pickProductImage } from "../lib/product-image";
+import { formatPrice, type PriceMap } from "../lib/price";
 import { getSiteMeta } from "../lib/site-meta";
+import { shopperCurrency } from "@dashcommerce/core/astro";
 
 const meta = await getSiteMeta();
 const { entries: products } = await getEmDashCollection("products");
@@ -75,12 +77,8 @@ try {
 }
 
 // ── Utilities ──
-type PriceMap = Record<string, { amount: number }>;
-const fmt = (priceMap?: PriceMap, currency = "USD") => {
-  const p = priceMap?.[currency];
-  if (!p) return null;
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(p.amount / 100);
-};
+const currency = await shopperCurrency(Astro.cookies);
+const fmt = (priceMap?: PriceMap) => formatPrice(priceMap, currency);
 
 // Product type → gradient for placeholder images
 const typeGrad: Record<string, string> = {

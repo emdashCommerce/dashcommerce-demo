@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import cloudflare from "@astrojs/cloudflare";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
@@ -26,42 +27,27 @@ const edition =
 const adapter =
 	target === "cloudflare" ? cloudflare() : node({ mode: "standalone" });
 
+const coreIntervalLabel = fileURLToPath(
+	new URL("./src/lib/interval-label.ts", import.meta.url),
+);
+
 /**
- * EmDash 1.5 re-exports CAPABILITY_RENAMES from @emdash-cms/plugin-types.
- * Vite's Node SSR bundle turns `export { CAPABILITY_RENAMES }` into
- * `const index = { CAPABILITY_RENAMES }` without importing the binding, so
- * every route throws ReferenceError. Inject the real import into chunks that
- * use the name without defining it. Do not externalize the whole `emdash`
- * package: `emdash/ui` is TypeScript/Astro source that still has to compile.
+ * @dashcommerce/core@0.6.0's SubscriptionPortalIsland imports
+ * `../../subscriptions/interval-label`, which is not in the published
+ * package (`files` only includes `src/astro`). Point that specifier at
+ * the local copy so Node and Cloudflare builds can resolve it.
  */
-const EMDASH_PLUGIN_TYPE_REEXPORTS = [
-	"CAPABILITY_RENAMES",
-	"isDeprecatedCapability",
-	"normalizeCapabilities",
-	"normalizeCapability",
-];
-
-function importedOrDefined(code, name) {
-	return (
-		new RegExp(`import\\s*\\{[^}]*\\b${name}\\b`).test(code) ||
-		new RegExp(`(?:const|let|var|function)\\s+${name}\\b`).test(code)
-	);
-}
-
-function fixEmdashCapabilityRenames() {
+function resolveCoreIntervalLabel() {
 	return {
-		name: "fix-emdash-capability-renames",
-		apply: "build",
-		enforce: "post",
-		renderChunk(code) {
-			const missing = EMDASH_PLUGIN_TYPE_REEXPORTS.filter(
-				(name) => code.includes(name) && !importedOrDefined(code, name),
-			);
-			if (missing.length === 0) return null;
-			return {
-				code: `import { ${missing.join(", ")} } from "@emdash-cms/plugin-types";\n${code}`,
-				map: null,
-			};
+		name: "resolve-core-interval-label",
+		resolveId(source, importer) {
+			if (
+				source.endsWith("subscriptions/interval-label") &&
+				importer?.includes("@dashcommerce/core")
+			) {
+				return coreIntervalLabel;
+			}
+			return null;
 		},
 	};
 }
@@ -133,9 +119,12 @@ export default defineConfig({
 	],
 	devToolbar: { enabled: false },
 	vite: {
-		plugins: target === "node" ? [fixEmdashCapabilityRenames()] : [],
-		ssr: {
-			...(target === "node" ? { external: ["@emdash-cms/plugin-types"] } : {}),
+		plugins: [resolveCoreIntervalLabel()],
+		// Pre-bundle the Stripe packages checkout imports lazily. Without this,
+		// Vite finds them on the first /checkout visit, re-optimises and reloads,
+		// and the open admin tab mixes old and new React chunks ("Invalid hook call").
+		optimizeDeps: {
+			include: ["@stripe/react-stripe-js", "@stripe/stripe-js"],
 		},
 		build: {
 			rollupOptions: {
@@ -145,12 +134,7 @@ export default defineConfig({
 				// in the Cloudflare Workers runtime and should be treated as external.
 				external:
 					target === "node"
-						? [
-								"cloudflare:sockets",
-								"cloudflare:email",
-								/^cloudflare:/,
-								"@emdash-cms/plugin-types",
-							]
+						? ["cloudflare:sockets", "cloudflare:email", /^cloudflare:/]
 						: [],
 			},
 		},

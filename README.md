@@ -1,6 +1,6 @@
 # @dashcommerce/starter
 
-**v0.3.11** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.5 and **`@dashcommerce/core@0.3.6`**. Every feature category the core plugin ships is exercised by a real page.
+**v0.3.14** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.7 and **`@dashcommerce/core@0.6.0`**. Every feature category the core plugin ships is exercised by a real page.
 
 **Live demo:** [demo.dashcommerce.dev](https://demo.dashcommerce.dev) · **Templates:** [dashcommerce.dev/templates](https://dashcommerce.dev/templates)
 
@@ -40,7 +40,7 @@ cd starter && bun install && bun run bootstrap && bun run dev
 | `/category/[slug]` | Products filtered by taxonomy |
 | `/tag/[slug]` | Products filtered by tag |
 | `/cart` | Full cart page with qty / coupon / shipping controls |
-| `/checkout` | Address → Stripe Checkout (hosted) OR inline Payment Element (embedded) |
+| `/checkout` | Address → Stripe Checkout (hosted) OR inline Payment Element (embedded). The order summary has a coupon box, except with the inline Payment Element, where codes go in on `/cart` |
 | `/thank-you/[draftId]` | Post-checkout polling screen — waits for `checkout.session.completed` |
 | `/account` | Customer account landing + Stripe customer-portal link (email lookup) |
 | `/orders/lookup` | Guest-order lookup by email + order number |
