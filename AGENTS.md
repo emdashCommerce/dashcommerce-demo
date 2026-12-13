@@ -18,4 +18,4 @@ Do **not** confuse this with:
 - **`emdashCommerce/starter`** - older starter repo. The live demo no longer deploys from there.
 - **The Cloudflare Worker** in this repo (`src/worker.ts`, `npm run build:cf` / `npm run cf:deploy`). That is a separate Workers + D1 target. It is not what serves `demo.dashcommerce.dev`.
 
-Storefront templates (`?template=calm|bold|precision`) are selected in this repo and persist in the `dc_template` cookie. They restyle the same routes; they do not change commerce behaviour.
+Storefront skins (`?skin=calm|bold|precision`) are core's built-in looks. The layout applies the active skin via `getActiveSkin` and `SkinHead`. Preview is kept in the `dc_skin` cookie. They restyle the same routes; they do not change commerce behaviour. Admins pick a store-wide skin on the Appearance page. The demo header still offers a Skins menu that uses `?skin=` so visitors can try each look (needs the `allowSkinPreview` setting, which is meant for demo stores).

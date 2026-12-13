@@ -6,7 +6,15 @@ import CartCount from "./CartCount.astro";
 import { SANDBOXED } from "../lib/edition";
 import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
-import { ORIGINAL_ID, STORE_TEMPLATES, resolveTemplate, templateHref } from "../lib/templates";
+import { SKIN_MENU, activeSkinMenuId, skinHref } from "../lib/skins";
+import type { ActiveSkin } from "@dashcommerce/core/astro";
+
+interface Props {
+  /** Active skin from Shop.astro (`getActiveSkin`). Null is the default theme. */
+  skin?: ActiveSkin | null;
+}
+
+const { skin = null } = Astro.props;
 
 /**
  * Primary storefront navigation.
@@ -26,15 +34,14 @@ import { ORIGINAL_ID, STORE_TEMPLATES, resolveTemplate, templateHref } from "../
  */
 const primary = await getMenu("primary");
 
-// Templates menu: switch the whole storefront between the original theme
-// and the three template designs (src/lib/templates.ts). Rendered in code
-// rather than from the CMS menu so it is always present on the demo.
-const activeTemplate =
-  resolveTemplate(Astro.url, Astro.cookies)?.id ?? ORIGINAL_ID;
-const templateLinks = STORE_TEMPLATES.map((t) => ({
+// Skins menu: preview core's built-in looks (and the original theme) via
+// `?skin=`. Rendered in code rather than from the CMS menu so it is always
+// present on the demo. Visitors need allowSkinPreview; admins always can.
+const activeSkinId = activeSkinMenuId(skin);
+const skinLinks = SKIN_MENU.map((t) => ({
   ...t,
-  href: templateHref(Astro.url, t.id),
-  current: t.id === activeTemplate,
+  href: skinHref(Astro.url, t.id),
+  current: t.id === activeSkinId,
 }));
 const items = primary?.items ?? [];
 
@@ -120,9 +127,9 @@ function isActive(href: string | undefined): boolean {
           })}
 
           <div class="mobile-nav-group">
-            <p class="mobile-nav-link mobile-nav-heading">Templates</p>
+            <p class="mobile-nav-link mobile-nav-heading">Skins</p>
             <div class="mobile-nav-children">
-              {templateLinks.map((t) => (
+              {skinLinks.map((t) => (
                 <a
                   href={t.href}
                   rel="nofollow"
@@ -249,18 +256,18 @@ function isActive(href: string | undefined): boolean {
           aria-controls="templates-menu"
           data-templates-trigger
         >
-          Templates
+          Skins
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <div class="mega-menu mega-menu--templates" id="templates-menu" role="region" aria-label="Storefront templates">
+        <div class="mega-menu mega-menu--templates" id="templates-menu" role="region" aria-label="Storefront skins">
           <div class="mega-inner">
             <div class="mega-header">
-              <p class="mega-eyebrow">Try a storefront template</p>
+              <p class="mega-eyebrow">Try a storefront skin</p>
             </div>
             <div class="tpl-grid">
-              {templateLinks.map((t) => (
+              {skinLinks.map((t) => (
                 <a
                   href={t.href}
                   rel="nofollow"
@@ -638,7 +645,8 @@ function isActive(href: string | undefined): boolean {
   .mobile-nav-heading { margin: 0; }
   .tpl-link.is-current strong::after { content: " · current"; font-weight: 400; color: var(--text-muted); }
 
-  /* Templates dropdown (desktop) */
+  /* Skins dropdown (desktop). Class names stay `tpl-*` so core skins that
+     style the demo menu still match. */
   .mega-menu--templates { width: min(560px, 90vw); }
   .tpl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .tpl-grid .tpl-link {
