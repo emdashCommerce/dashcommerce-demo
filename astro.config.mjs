@@ -25,6 +25,14 @@ const target = process.env.DEPLOY_TARGET === "cloudflare" ? "cloudflare" : "node
 const edition =
 	process.env.DASHCOMMERCE_EDITION === "sandboxed" ? "sandboxed" : "native";
 
+// Postgres TLS. On by default (verified TLS, right for Neon and other hosted
+// Postgres). Set DATABASE_SSL=disable for a database reached over a private
+// network, such as Railway's own Postgres at *.railway.internal, whose
+// certificate is self-signed.
+function databaseSsl() {
+	return process.env.DATABASE_SSL !== "disable";
+}
+
 const adapter =
 	target === "cloudflare" ? cloudflare() : node({ mode: "standalone" });
 
@@ -88,7 +96,7 @@ const database =
 		: process.env.DATABASE_URL
 			? postgres({
 					connectionString: process.env.DATABASE_URL,
-					ssl: true,
+					ssl: databaseSsl(),
 				})
 			: sqlite({ url: process.env.SQLITE_URL ?? "file:./data.db" });
 
