@@ -7,6 +7,7 @@ import { SANDBOXED } from "../lib/edition";
 import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
 import { SKIN_MENU, activeSkinMenuId, skinHref } from "../lib/skins";
+import { IS_MARKETPLACE } from "../lib/store-mode";
 import type { ActiveSkin } from "@dashcommerce/core/astro";
 
 interface Props {
@@ -125,6 +126,12 @@ function isActive(href: string | undefined): boolean {
               </div>
             );
           })}
+
+          {IS_MARKETPLACE && (
+            <div class="mobile-nav-group">
+              <a href="/sell" class="mobile-nav-link" data-nav-close>Sell with us</a>
+            </div>
+          )}
 
           <div class="mobile-nav-group">
             <p class="mobile-nav-link mobile-nav-heading">Skins</p>
@@ -246,6 +253,18 @@ function isActive(href: string | undefined): boolean {
           </div>
         );
       })}
+
+      {IS_MARKETPLACE && (
+        <div class="nav-item">
+          <a
+            href="/sell"
+            class={`nav-link${currentPath === "/sell" ? " is-active" : ""}`}
+            aria-current={currentPath === "/sell" ? "page" : undefined}
+          >
+            Sell with us
+          </a>
+        </div>
+      )}
 
       <div class="nav-item has-mega nav-item--templates">
         <button

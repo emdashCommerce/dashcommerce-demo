@@ -1,0 +1,108 @@
+---
+/**
+ * "Accepted payments" row: the active payment provider's mark followed by
+ * the card and wallet marks its hosted checkout takes.
+ *
+ * The provider comes from the DashCommerce setting `paymentProvider`
+ * (Stripe unless another one is chosen in Settings → Payment provider), so
+ * switching to Paystack or Flutterwave changes the row with no code edit.
+ * Marks and the per-provider method list live in src/lib/payment-marks.ts.
+ *
+ * Marks sit on white chips in every skin: brand rules ask for the original
+ * colours on a light ground.
+ */
+import { getPluginSetting } from "emdash";
+import { PAYMENT_MARKS, PROVIDER_MARK, PROVIDER_METHODS } from "../lib/payment-marks";
+
+interface Props {
+  /** Small caption before the row. Pass "" to hide it. */
+  caption?: string;
+  /** `compact` for the footer, `inline` for cart and checkout. */
+  size?: "compact" | "inline";
+  class?: string;
+}
+
+const { caption = "Secure payments", size = "inline", class: className = "" } = Astro.props;
+
+let providerId = "stripe";
+try {
+  const saved = (await getPluginSetting("dashcommerce", "paymentProvider")) as string | null | undefined;
+  if (saved && PROVIDER_METHODS[saved]) providerId = saved;
+} catch {
+  // Settings unavailable (fresh install, sandboxed edition): show Stripe, the built-in provider.
+}
+
+const providerMark = PAYMENT_MARKS[PROVIDER_MARK[providerId]];
+const methods = (PROVIDER_METHODS[providerId] ?? [])
+  .filter((id) => PAYMENT_MARKS[id])
+  .map((id) => ({ id, ...PAYMENT_MARKS[id] }));
+---
+
+<div class={`pay-logos pay-logos--${size} ${className}`.trim()}>
+  {caption && <span class="pay-logos-caption">{caption}{providerMark && <> by</>}</span>}
+  <ul class="pay-logos-list" aria-label={`Accepted payment methods${providerMark ? `, processed by ${providerMark.label}` : ""}`}>
+    {providerMark && (
+      <li class="pay-logo pay-logo--wide pay-logo--provider" title={providerMark.label}>
+        <Fragment set:html={providerMark.svg} />
+        <span class="sr-only">{providerMark.label}</span>
+      </li>
+    )}
+    {methods.map((m) => (
+      <li class={`pay-logo pay-logo--${m.id}${m.wide ? " pay-logo--wide" : ""}`} title={m.label}>
+        <Fragment set:html={m.svg} />
+        <span class="sr-only">{m.label}</span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .pay-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .75rem;
+  }
+  .pay-logos-caption {
+    font-size: .8rem;
+    color: var(--text-muted);
+  }
+  .pay-logos-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pay-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    min-width: 42px;
+    padding: 0 .45rem;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, .12);
+    border-radius: 5px;
+  }
+  .pay-logo :global(svg) { height: 15px; width: auto; display: block; }
+  .pay-logo--wide { padding: 0 .55rem; }
+  .pay-logo--wide :global(svg) { height: 14px; }
+  /* Square marks need more height to read at the same weight. */
+  .pay-logo--amex :global(svg) { height: 20px; }
+  .pay-logo--mastercard :global(svg) { height: 17px; }
+  .pay-logo--applepay :global(svg) { height: 17px; }
+  .pay-logos--compact .pay-logo { height: 24px; min-width: 36px; }
+  .pay-logos--compact .pay-logo :global(svg) { height: 12px; }
+  .pay-logos--compact .pay-logo--amex :global(svg) { height: 17px; }
+  .pay-logos--compact .pay-logo--mastercard :global(svg),
+  .pay-logos--compact .pay-logo--applepay :global(svg) { height: 15px; }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+  }
+</style>

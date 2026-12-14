@@ -2,6 +2,7 @@
 import Shop from "../layouts/Shop.astro";
 import CartPage from "@dashcommerce/core/astro/components/CartPage.astro";
 import Cart from "../components/Cart.astro";
+import PaymentLogos from "../components/PaymentLogos.astro";
 import { SANDBOXED } from "../lib/edition";
 ---
 
@@ -24,6 +25,7 @@ import { SANDBOXED } from "../lib/edition";
       <span class="cart-secure-icon" aria-hidden="true">🔒</span>
       Secure checkout. Your payment information is never stored on our servers.
     </div>
+    <PaymentLogos class="cart-payments" />
   </div>
 </Shop>
 
@@ -62,5 +64,6 @@ import { SANDBOXED } from "../lib/edition";
     align-items: center;
     gap: .5rem;
   }
+  .cart-body :global(.cart-payments) { margin-top: 1rem; }
   .cart-secure-icon { font-size: 1rem; }
 </style>

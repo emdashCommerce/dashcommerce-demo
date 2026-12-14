@@ -122,6 +122,22 @@ export default defineConfig({
 				values: ["native", "sandboxed"],
 				default: "native",
 			}),
+			// "marketplace" turns on the multi-vendor pages (/sell,
+			// /vendor/dashboard) and the "Sell with us" links. The
+			// marketplace.dashcommerce.dev service sets it; the demo doesn't.
+			STORE_MODE: envField.enum({
+				context: "server",
+				access: "public",
+				values: ["store", "marketplace"],
+				default: "store",
+			}),
+			// Where vendor applications go (a mailto: on /sell). Optional:
+			// without it /sell says applications are by invitation.
+			MARKETPLACE_CONTACT_EMAIL: envField.string({
+				context: "server",
+				access: "public",
+				optional: true,
+			}),
 		},
 	},
 	integrations: [
@@ -132,7 +148,8 @@ export default defineConfig({
 				!page.includes("/_emdash/") &&
 				!page.includes("/thank-you/") &&
 				!page.includes("/account") &&
-				!page.includes("/subscriptions/"),
+				!page.includes("/subscriptions/") &&
+				!page.includes("/vendor/"),
 		}),
 		emdash({
 			database,

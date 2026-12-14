@@ -24,6 +24,8 @@ interface Props {
   jsonLd?: string;
   noHeader?: boolean;
   noFooter?: boolean;
+  /** Keep this page out of search results (vendor and account pages). */
+  noindex?: boolean;
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   jsonLd,
   noHeader = false,
   noFooter = false,
+  noindex = false,
 } = Astro.props;
 
 // Every piece of site-wide identity comes from the CMS via getSiteMeta().
@@ -90,7 +93,7 @@ if (isSkinPreview || skin?.preview) {
     <title>{fullTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
-    {isSkinPreview && <meta name="robots" content="noindex" />}
+    {(isSkinPreview || noindex) && <meta name="robots" content="noindex" />}
     {meta.favicon?.url && (
       <link rel="icon" href={meta.favicon.url} />
     )}

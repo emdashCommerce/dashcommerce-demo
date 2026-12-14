@@ -4,6 +4,7 @@ import { getPaymentProvider } from "@dashcommerce/core/payment-provider";
 import { COUNTRY_TABLE } from "@dashcommerce/core/astro";
 import Shop from "../layouts/Shop.astro";
 import CheckoutForm from "@dashcommerce/core/astro/components/CheckoutForm.astro";
+import PaymentLogos from "../components/PaymentLogos.astro";
 import CheckoutSidebar from "@dashcommerce/core/astro/components/CheckoutSidebar.astro";
 import HostedCheckoutForm from "@dashcommerce/core/astro/components/HostedCheckoutForm.astro";
 import { SANDBOXED } from "../lib/edition";
@@ -246,6 +247,8 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
         </>
       )}
 
+      {canCheckout && <PaymentLogos class="co-payments" />}
+
     </div>
 
     <!-- Sidebar -->
@@ -407,6 +410,7 @@ const canceled = Astro.url.searchParams.get("canceled") === "1";
     margin: 0; display: none;
   }
   .co-error:not(:empty) { display: block; }
+  .co-main :global(.co-payments) { margin-top: 1rem; justify-content: center; }
   .co-submit { width: 100%; justify-content: center; padding: 1rem; font-size: 1rem; }
 
   /* Sidebar */
