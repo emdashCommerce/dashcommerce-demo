@@ -22,7 +22,7 @@ Storefront skins (`?skin=calm|bold|precision`) are core's built-in looks. The la
 
 ## Marketplace deployment
 
-[https://marketplace.dashcommerce.dev](https://marketplace.dashcommerce.dev) is a second Railway service (`marketplace`) in the same project, built from the same `main` branch with `STORE_MODE=marketplace`. It has its own Railway Postgres (reached over the private network with `DATABASE_SSL=disable`), so its catalogue, vendors and settings are separate from the demo's.
+[https://marketplace.dashcommerce.dev](https://marketplace.dashcommerce.dev) is a second Railway service (`marketplace`) in the same project, built from the same `main` branch with `STORE_MODE=marketplace`. It has its own Railway Postgres (reached over the private network with `DATABASE_SSL=disable`), so its catalogue, vendors and settings are separate from the demo's. Media goes to the Cloudflare R2 bucket `dashcommerce-marketplace-media` through the `S3_*` variables (endpoint `https://<account>.r2.cloudflarestorage.com`, region `auto`), with an R2 key that can only reach that bucket.
 
 `STORE_MODE=marketplace` adds `/sell`, the "Sell with us" header link and a "Sell" footer column. `/vendor/dashboard` (where core's vendor emails link) exists in both modes and is `noindex`. Set `MARKETPLACE_CONTACT_EMAIL` to put an "Apply to sell" button on `/sell`. Vendor payouts are core's: turn on "Enable multi-vendor marketplace" in DashCommerce → Settings, then invite vendors from the Vendors page.
 
