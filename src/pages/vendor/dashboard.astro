@@ -1,0 +1,81 @@
+---
+/**
+ * Where vendors land from core's emails ("Your shop is live", "Payout
+ * sent"): core links to /vendor/dashboard. Vendor sales, balances and
+ * payouts live in Stripe, so this page sends them there.
+ *
+ * Rendered in both store modes, because a single store can have vendors
+ * too once multi-vendor is on in Settings. Kept out of search and the
+ * sitemap.
+ */
+import Shop from "../../layouts/Shop.astro";
+import { getSiteMeta } from "../../lib/site-meta";
+import { IS_MARKETPLACE, MARKETPLACE_CONTACT } from "../../lib/store-mode";
+
+export const prerender = false;
+
+const meta = await getSiteMeta();
+---
+
+<Shop
+  title="Vendor dashboard"
+  description={`Sales, balances and payouts for vendors selling on ${meta.title}.`}
+  noindex
+>
+  <section class="vd-hero">
+    <div class="container">
+      <h1 class="vd-title">Vendor dashboard</h1>
+      <p class="vd-lede">
+        Your sales, balance and payouts for {meta.title} are in your Stripe dashboard. Sign in
+        with the email you used when you set up payouts.
+      </p>
+      <div class="vd-ctas">
+        <a class="btn-primary" href="https://connect.stripe.com/express_login" rel="noopener">
+          Open my Stripe dashboard
+        </a>
+        <a class="btn-ghost" href="https://dashboard.stripe.com/login" rel="noopener">
+          I have a full Stripe account
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container vd-body">
+    <dl class="vd-faq">
+      <div>
+        <dt>When do I get paid?</dt>
+        <dd>Your share of each sale reaches your Stripe balance when the payment clears. Stripe then pays it out to your bank on your payout schedule, and we email you when it's sent.</dd>
+      </div>
+      <div>
+        <dt>Where are my orders?</dt>
+        <dd>Sales that include your products show in your Stripe dashboard as payments from the marketplace.</dd>
+      </div>
+      <div>
+        <dt>Need to change your products?</dt>
+        <dd>
+          {MARKETPLACE_CONTACT
+            ? <>Write to <a href={`mailto:${MARKETPLACE_CONTACT}`}>{MARKETPLACE_CONTACT}</a> with the changes.</>
+            : <>Contact the marketplace owner with the changes.</>}
+        </dd>
+      </div>
+    </dl>
+    {IS_MARKETPLACE && <p class="vd-back"><a href="/sell">How selling here works →</a></p>}
+  </section>
+</Shop>
+
+<style>
+  .vd-hero {
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    padding: 3.5rem 0 3rem;
+  }
+  .vd-title { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 1rem; color: var(--text); }
+  .vd-lede { max-width: 56ch; color: var(--text-mid); font-size: 1.05rem; margin: 0 0 1.75rem; }
+  .vd-ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .vd-body { padding-top: 3rem; padding-bottom: 5rem; }
+  .vd-faq { display: grid; gap: 1.5rem; margin: 0; max-width: 62ch; }
+  .vd-faq dt { font-weight: 600; color: var(--text); margin-bottom: .25rem; }
+  .vd-faq dd { margin: 0; color: var(--text-mid); }
+  .vd-faq a, .vd-back a { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+  .vd-back { margin-top: 2.5rem; }
+</style>

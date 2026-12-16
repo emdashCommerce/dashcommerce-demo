@@ -25,6 +25,14 @@ const target = process.env.DEPLOY_TARGET === "cloudflare" ? "cloudflare" : "node
 const edition =
 	process.env.DASHCOMMERCE_EDITION === "sandboxed" ? "sandboxed" : "native";
 
+// Postgres TLS. On by default (verified TLS, right for Neon and other hosted
+// Postgres). Set DATABASE_SSL=disable for a database reached over a private
+// network, such as Railway's own Postgres at *.railway.internal, whose
+// certificate is self-signed.
+function databaseSsl() {
+	return process.env.DATABASE_SSL !== "disable";
+}
+
 const adapter =
 	target === "cloudflare" ? cloudflare() : node({ mode: "standalone" });
 
@@ -98,7 +106,7 @@ const database =
 		: process.env.DATABASE_URL
 			? postgres({
 					connectionString: process.env.DATABASE_URL,
-					ssl: true,
+					ssl: databaseSsl(),
 				})
 			: sqlite({ url: process.env.SQLITE_URL ?? "file:./data.db" });
 
@@ -132,6 +140,22 @@ export default defineConfig({
 				values: ["native", "sandboxed"],
 				default: "native",
 			}),
+			// "marketplace" turns on the multi-vendor pages (/sell,
+			// /vendor/dashboard) and the "Sell with us" links. The
+			// marketplace.dashcommerce.dev service sets it; the demo doesn't.
+			STORE_MODE: envField.enum({
+				context: "server",
+				access: "public",
+				values: ["store", "marketplace"],
+				default: "store",
+			}),
+			// Where vendor applications go (a mailto: on /sell). Optional:
+			// without it /sell says applications are by invitation.
+			MARKETPLACE_CONTACT_EMAIL: envField.string({
+				context: "server",
+				access: "public",
+				optional: true,
+			}),
 		},
 	},
 	integrations: [
@@ -142,7 +166,8 @@ export default defineConfig({
 				!page.includes("/_emdash/") &&
 				!page.includes("/thank-you/") &&
 				!page.includes("/account") &&
-				!page.includes("/subscriptions/"),
+				!page.includes("/subscriptions/") &&
+				!page.includes("/vendor/"),
 		}),
 		emdash({
 			database,

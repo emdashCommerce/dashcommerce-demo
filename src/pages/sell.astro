@@ -1,0 +1,210 @@
+---
+/**
+ * "Sell with us": how vendors join a multi-vendor marketplace.
+ *
+ * Only exists when STORE_MODE=marketplace (src/lib/store-mode.ts). Every
+ * statement here maps to what core does: the marketplace owner invites a
+ * vendor from DashCommerce → Vendors, the vendor finishes Stripe Connect
+ * onboarding, products are assigned to the vendor, and each sale is split
+ * at checkout with the platform fee from Settings.
+ */
+import { getPluginSetting } from "emdash";
+import Shop from "../layouts/Shop.astro";
+import { getSiteMeta } from "../lib/site-meta";
+import { IS_MARKETPLACE, MARKETPLACE_CONTACT } from "../lib/store-mode";
+
+export const prerender = false;
+
+if (!IS_MARKETPLACE) {
+  return new Response(null, { status: 404 });
+}
+
+const meta = await getSiteMeta();
+
+let payoutsOn = false;
+let feePercent: number | null = null;
+try {
+  payoutsOn = (await getPluginSetting("dashcommerce", "connectEnabled")) === true;
+  const fee = await getPluginSetting("dashcommerce", "connectPlatformFeePercent");
+  if (typeof fee === "number" && Number.isFinite(fee)) feePercent = fee;
+} catch {
+  // Settings not readable yet (fresh install): leave fees unstated.
+}
+
+const applyHref = MARKETPLACE_CONTACT
+  ? `mailto:${MARKETPLACE_CONTACT}?subject=${encodeURIComponent(`Selling on ${meta.title}`)}`
+  : null;
+
+const steps = [
+  {
+    title: "Apply",
+    body: MARKETPLACE_CONTACT
+      ? "Write to us about your shop and what you make."
+      : "Vendors join by invitation. Ask the marketplace owner for one.",
+  },
+  {
+    title: "Set up payouts",
+    body: "We send you a Stripe link. Stripe checks your identity and bank details and holds them, not us.",
+  },
+  {
+    title: "List your products",
+    body: "Your products go into the catalogue under your shop, with your prices, stock and photos.",
+  },
+  {
+    title: "Get paid",
+    body: "Each sale is split at checkout. Your share goes to your Stripe account and Stripe pays it out on your schedule.",
+  },
+];
+---
+
+<Shop
+  title="Sell with us"
+  description={`Open a shop on ${meta.title}: apply, set up Stripe payouts, list your products and get paid on every sale.`}
+>
+  <section class="sell-hero">
+    <div class="container">
+      <nav class="sell-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">Sell with us</span>
+      </nav>
+      <h1 class="sell-title">Sell on {meta.title}</h1>
+      <p class="sell-lede">
+        Open your own shop on this marketplace. You make and ship the products; the storefront,
+        cart and checkout are already here, and Stripe pays you directly.
+      </p>
+      <div class="sell-ctas">
+        {applyHref ? (
+          <a class="btn-primary" href={applyHref}>Apply to sell</a>
+        ) : (
+          <span class="sell-invite-note">Vendors join by invitation.</span>
+        )}
+        <a class="btn-ghost" href="/vendor/dashboard">Already a vendor?</a>
+      </div>
+      {MARKETPLACE_CONTACT && (
+        <p class="sell-contact">Or write to <a href={applyHref!}>{MARKETPLACE_CONTACT}</a>.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="container sell-body">
+    <h2 class="sell-h2">How it works</h2>
+    <ol class="sell-steps">
+      {steps.map((s, i) => (
+        <li class="sell-step">
+          <span class="sell-step-num" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="sell-facts">
+      <div>
+        <h2 class="sell-h2">Fees</h2>
+        {payoutsOn && feePercent !== null ? (
+          <p>
+            The marketplace keeps <strong>{feePercent}%</strong> of each sale. Stripe's own
+            processing fee also applies. There is no monthly fee to list.
+          </p>
+        ) : (
+          <p>
+            Vendor payouts aren't switched on yet. The marketplace fee is set when they are, and
+            you'll see it here before you sign anything.
+          </p>
+        )}
+      </div>
+      <div>
+        <h2 class="sell-h2">Payouts</h2>
+        <p>
+          Payouts run through Stripe Connect. Sales, balances and payouts are in your Stripe
+          dashboard, and we email you when a payout is sent.
+        </p>
+      </div>
+    </div>
+  </section>
+</Shop>
+
+<style>
+  .sell-hero {
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    padding: 3.5rem 0 3rem;
+  }
+  .sell-breadcrumb {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: .8rem; color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .sell-breadcrumb a { color: var(--text-muted); }
+  .sell-breadcrumb a:hover { color: var(--gold); }
+  .sell-breadcrumb [aria-current] { color: var(--text-mid); }
+  .sell-title {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    margin: 0 0 1rem;
+    color: var(--text);
+  }
+  .sell-lede {
+    max-width: 56ch;
+    font-size: 1.05rem;
+    color: var(--text-mid);
+    margin: 0 0 1.75rem;
+  }
+  .sell-ctas { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .sell-invite-note { color: var(--text-mid); font-weight: 500; }
+  .sell-contact { margin: 1rem 0 0; font-size: .9rem; color: var(--text-muted); }
+  .sell-contact a { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+
+  .sell-body { padding-top: 3.5rem; padding-bottom: 5rem; }
+  .sell-h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    margin: 0 0 1.25rem;
+    color: var(--text);
+  }
+  .sell-steps {
+    list-style: none;
+    margin: 0 0 3.5rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .sell-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+  .sell-step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--accent-on, #0b0b0b);
+    font-size: .8rem; font-weight: 700;
+    margin-bottom: .75rem;
+  }
+  .sell-step h3 {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    margin: 0 0 .35rem;
+    color: var(--text);
+  }
+  .sell-step p { margin: 0; color: var(--text-mid); font-size: .95rem; }
+  .sell-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: 2.5rem;
+  }
+  .sell-facts p { color: var(--text-mid); max-width: 52ch; margin: 0; }
+  .sell-facts strong { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .sell-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .sell-steps, .sell-facts { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

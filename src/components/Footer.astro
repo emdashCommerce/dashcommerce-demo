@@ -19,7 +19,9 @@
 import { getEmDashEntry, getMenu } from "emdash";
 import { newsletterIsConfigured } from "../lib/newsletter";
 import { getSiteMeta } from "../lib/site-meta";
+import PaymentLogos from "./PaymentLogos.astro";
 import SiteLogo from "./SiteLogo.astro";
+import { IS_MARKETPLACE } from "../lib/store-mode";
 
 const year = new Date().getFullYear();
 const meta = await getSiteMeta();
@@ -53,6 +55,16 @@ const columns: Array<{ heading: string; links: SimpleMenuItem[] }> = [
 	{ heading: "Shop", links: shopItems },
 	{ heading: "Account", links: accountItems },
 	{ heading: "Help", links: helpItems },
+	// Marketplace deployments (STORE_MODE=marketplace) add a column for vendors.
+	...(IS_MARKETPLACE
+		? [{
+			heading: "Sell",
+			links: [
+				{ label: "Sell with us", url: "/sell" },
+				{ label: "Vendor dashboard", url: "/vendor/dashboard" },
+			] as SimpleMenuItem[],
+		}]
+		: []),
 ].filter((c) => c.links.length > 0);
 
 // ── Editorial copy (singleton site_text.main) ──────────────────────────────
@@ -99,7 +111,7 @@ const flashOk = newsletterFlash === "subscribed" || newsletterFlash === "pending
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
+  <div class:list={["container footer-inner", columns.length > 3 && "footer-inner--wide"]}>
 
     <!-- Brand column -->
     <div class="footer-brand">
@@ -193,6 +205,7 @@ const flashOk = newsletterFlash === "subscribed" || newsletterFlash === "pending
   <div class="footer-bottom">
     <div class="container footer-bottom-row">
       <p set:html={copyrightHtml} />
+      <PaymentLogos size="compact" caption="" class="footer-payments" />
       {legalItems.length > 0 && (
         <nav aria-label="Legal">
           {legalItems.map((link) => (
@@ -219,6 +232,11 @@ const flashOk = newsletterFlash === "subscribed" || newsletterFlash === "pending
     gap: 3rem;
     padding-top: 4rem;
     padding-bottom: 4rem;
+  }
+  /* Marketplace mode adds a fourth link column ("Sell"). */
+  .footer-inner--wide {
+    grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr 1.5fr;
+    gap: 2.5rem;
   }
 
   .footer-logo {
