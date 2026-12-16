@@ -1,6 +1,6 @@
 # @dashcommerce/starter
 
-**v0.3.16** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.7 and **`@dashcommerce/core@0.8.0`**. Every feature category the core plugin ships is exercised by a real page.
+**v0.3.17** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.8 and **`@dashcommerce/core@0.9.0`**. Every feature category the core plugin ships is exercised by a real page.
 
 **Live demo:** [demo.dashcommerce.dev](https://demo.dashcommerce.dev) · **Templates:** [dashcommerce.dev/templates](https://dashcommerce.dev/templates)
 
@@ -116,7 +116,7 @@ Six products spanning every DashCommerce type:
 | `BUNDLE-001` | Starter Bundle | grouped | Bundles MUG-001 + TEE-001 |
 | `EXT-001` | Partner Good | external | Affiliate link, no cart action |
 | `SUB-001` | Monthly Box | subscription | $29/mo, 7-day trial |
-| `DIG-001` | Design Templates | simple + downloadable | Signed-URL token delivery |
+| `DIG-001` | Design Templates | simple + downloadable | Virtual (no shipping). Signed-URL token delivery |
 
 Rebuild the seed from its TypeScript source with `bun .emdash/build-seed.ts`.
 
