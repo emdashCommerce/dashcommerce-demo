@@ -1,6 +1,6 @@
 # @dashcommerce/starter
 
-**v0.3.17** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.8 and **`@dashcommerce/core@0.11.0`**. Every feature category the core plugin ships is exercised by a real page.
+**v0.3.17** - a ready-to-run Astro commerce site built on [EmDash CMS](https://github.com/emdash-cms/emdash) 1.8 and **`@dashcommerce/core@0.12.0`**. Every feature category the core plugin ships is exercised by a real page.
 
 **Live demo:** [demo.dashcommerce.dev](https://demo.dashcommerce.dev) · **Templates:** [dashcommerce.dev/templates](https://dashcommerce.dev/templates)
 

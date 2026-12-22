@@ -9,14 +9,16 @@ import {
 import { Image, PortableText } from "emdash/ui";
 import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
+import { loadStorefrontTextOverrides, t } from "@dashcommerce/core/astro";
 
 export const prerender = false;
 
+const text = await loadStorefrontTextOverrides();
 const { slug } = Astro.params;
-if (!slug) return new Response("Not found", { status: 404 });
+if (!slug) return new Response(t("blog.notFound", text), { status: 404 });
 
 const { entry: post, error } = await getEmDashEntry("posts", slug);
-if (error) return new Response("Failed to load post", { status: 500 });
+if (error) return new Response(t("blog.loadFailed", text), { status: 500 });
 if (!post) return Astro.redirect("/blog", 302);
 
 const title = post.data.title ?? "";
@@ -140,9 +142,9 @@ const primaryTerm = primaryCategory
     )}
     <div class="container article-hero-inner">
       <nav class="article-breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
+        <a href="/">{t("nav.home", text)}</a>
         <span aria-hidden="true">›</span>
-        <a href="/blog">Journal</a>
+        <a href="/blog">{t("nav.journal", text)}</a>
         {primaryCategory && (
           <>
             <span aria-hidden="true">›</span>
@@ -175,7 +177,7 @@ const primaryTerm = primaryCategory
           </span>
         )}
         {dateLabel && <span>{dateLabel}</span>}
-        {minutes > 0 && <span>{minutes} min read</span>}
+        {minutes > 0 && <span>{t("blog.minRead", text, { minutes })}</span>}
       </div>
     </div>
   </header>
@@ -195,7 +197,7 @@ const primaryTerm = primaryCategory
           <PortableText value={[...body]} />
         </div>
       ) : (
-        <p class="article-empty">This post has no body yet.</p>
+        <p class="article-empty">{t("blog.emptyArticle", text)}</p>
       )}
     </div>
   </article>
@@ -205,8 +207,8 @@ const primaryTerm = primaryCategory
     <section class="article-related">
       <div class="container">
         <div class="article-related-hd">
-          <h2>Keep reading</h2>
-          <a href="/blog" class="article-related-all">All posts →</a>
+          <h2>{t("blog.keepReading", text)}</h2>
+          <a href="/blog" class="article-related-all">{t("blog.allPosts", text)}</a>
         </div>
         <ul class="article-related-grid" role="list">
           {related.map((r) => (
@@ -223,7 +225,7 @@ const primaryTerm = primaryCategory
                   {r.excerpt && <p>{r.excerpt}</p>}
                   <div class="related-card-meta">
                     {r.date && <span>{r.date}</span>}
-                    {r.minutes > 0 && <span>{r.minutes} min read</span>}
+                    {r.minutes > 0 && <span>{t("blog.minRead", text, { minutes: r.minutes })}</span>}
                   </div>
                 </div>
               </a>

@@ -1,6 +1,7 @@
 ---
 import CartDrawer from "@dashcommerce/core/astro/components/CartDrawer.astro";
 import CurrencySwitcher from "@dashcommerce/core/astro/components/CurrencySwitcher.astro";
+import { loadStorefrontTextOverrides, t } from "@dashcommerce/core/astro";
 import { getMenu } from "emdash";
 import CartCount from "./CartCount.astro";
 import { SANDBOXED } from "../lib/edition";
@@ -45,6 +46,7 @@ const skinLinks = SKIN_MENU.map((t) => ({
   current: t.id === activeSkinId,
 }));
 const items = primary?.items ?? [];
+const text = await loadStorefrontTextOverrides();
 
 // Normalise current path for active-state highlighting. Treat `/shop`,
 // `/shop/` and `/shop/thing` all as matching a nav item whose url is `/shop`.
@@ -72,11 +74,11 @@ function isActive(href: string | undefined): boolean {
          without JavaScript; the script below only adds Escape-to-close,
          close-on-link and the body scroll lock. -->
     <details class="mobile-nav" data-mobile-nav>
-      <summary class="nav-trigger" aria-label="Menu" data-nav-trigger>
+      <summary class="nav-trigger" aria-label={t("header.openMenu", text)} data-nav-trigger>
         <span></span><span></span><span></span>
       </summary>
       <div class="mobile-nav-panel">
-        <nav class="mobile-nav-list" aria-label="Main">
+        <nav class="mobile-nav-list" aria-label={t("header.mobileMain", text)}>
           {items.map((link) => {
             const hasChildren = link.children && link.children.length > 0;
             return (
@@ -163,7 +165,7 @@ function isActive(href: string | undefined): boolean {
               <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            {SANDBOXED ? "Cart" : "Your account"}
+            {SANDBOXED ? t("header.cart", text) : t("header.account", text)}
           </a>
         </div>
       </div>
@@ -173,7 +175,7 @@ function isActive(href: string | undefined): boolean {
     <SiteLogo variant="header" class="logo" />
 
     <!-- Primary nav (desktop) -->
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav class="main-nav" aria-label={t("header.mainNav", text)}>
       {items.map((link) => {
         const hasChildren = link.children && link.children.length > 0;
         const classes = link.cssClasses ?? "";
@@ -194,11 +196,11 @@ function isActive(href: string | undefined): boolean {
             </a>
 
             {hasChildren && (
-              <div class="mega-menu" role="region" aria-label={`${link.label} categories`}>
+              <div class="mega-menu" role="region" aria-label={t("header.megaCategories", text, { label: link.label })}>
                 <div class="mega-inner">
                   <div class="mega-header">
-                    <p class="mega-eyebrow">Browse {link.label.toLowerCase()}</p>
-                    <a href={link.url} class="mega-all">View all →</a>
+                    <p class="mega-eyebrow">{t("header.browse", text, { label: link.label.toLowerCase() })}</p>
+                    <a href={link.url} class="mega-all">{t("header.viewAll", text)}</a>
                   </div>
                   {link.children?.some((c) => c.children && c.children.length > 0) ? (
                     // Any direct child has grand-children → render every
@@ -311,7 +313,7 @@ function isActive(href: string | undefined): boolean {
     <!-- Actions -->
     <div class="header-actions">
       {SANDBOXED ? (
-        <a href="/cart" class="icon-btn sbx-cart" aria-label="Cart">
+        <a href="/cart" class="icon-btn sbx-cart" aria-label={t("header.cart", text)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M6 6h15l-1.5 9h-12z" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M6 6L5 3H2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -321,8 +323,8 @@ function isActive(href: string | undefined): boolean {
         </a>
       ) : (
         <>
-          <CurrencySwitcher label="Currency" />
-          <a href="/account" class="icon-btn" aria-label="Your account">
+          <CurrencySwitcher label={t("header.currency", text)} />
+          <a href="/account" class="icon-btn" aria-label={t("header.account", text)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
               <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
