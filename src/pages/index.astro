@@ -10,6 +10,8 @@ import { pickProductImage } from "../lib/product-image";
 import { formatPrice, type PriceMap } from "../lib/price";
 import { getSiteMeta } from "../lib/site-meta";
 import { loadStorefrontTextOverrides, shopperCurrency, t } from "@dashcommerce/core/astro";
+import { LiveSoldOut, stockCardId } from "@dashcommerce/core/astro";
+import { SANDBOXED } from "../lib/edition";
 import {
   parseHeroPanelAlign,
   parseHeroPanelStyle,
@@ -122,6 +124,9 @@ const recentCards = recent.map((p) => ({
   isOut:  p.data.stock_status === "outofstock",
   isFeat: Boolean(p.data.featured),
 }));
+// Content ids of tracked cards, for live "Sold out" (see LiveSoldOut).
+// The sandboxed edition has no /stock route, so nothing opts in there.
+const recentStockIds = recent.map((p) => (SANDBOXED ? undefined : stockCardId(p)));
 
 // ── Hero slides ──
 // Managed in the admin under Content → Hero Slides. Each slide is a
@@ -635,10 +640,10 @@ const marqueeLoop = marqueeItems.length
       />
 
       <div class="product-grid">
-        {recentCards.map((c) => (
-          <a href={c.href} class="product-card" aria-label={`${c.title}${c.price ? ` — ${c.price}` : ""}`}>
+        {recentCards.map((c, i) => (
+          <a href={c.href} class="product-card" aria-label={`${c.title}${c.price ? ` — ${c.price}` : ""}`} data-dc-stock-id={recentStockIds[i]}>
             <div class="product-card-img" style={`background: ${c.grad};`}>
-              {c.isOut  && <span class="product-badge-out">{t("product.soldOut", text)}</span>}
+              {(c.isOut || recentStockIds[i]) && <span class="product-badge-out" data-dc-sold-out-badge hidden={!c.isOut}>{t("product.soldOut", text)}</span>}
               {c.isFeat && <span class="product-badge-feat">{t("product.featured", text)}</span>}
               {c.image ? (
                 <Image image={c.image} alt="" class="product-card-photo" loading="lazy" />
@@ -734,6 +739,7 @@ const marqueeLoop = marqueeItems.length
     </section>
   )}
 
+  {recentStockIds.some(Boolean) && <LiveSoldOut />}
 </Shop>
 
 <style>
@@ -1295,6 +1301,7 @@ const marqueeLoop = marqueeItems.length
   }
   .product-badge-out { background: var(--ember); color: #fff; }
   .product-badge-feat { background: var(--gold); color: #0b0b0b; }
+  .product-badge-out:not([hidden]) + .product-badge-feat { display: none; }
 
   .product-card-body {
     padding: 1rem 1.125rem 1.25rem;
