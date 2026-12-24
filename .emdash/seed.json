@@ -1403,7 +1403,19 @@
 					"shipping_class_slug": null,
 					"featured": true,
 					"is_downloadable": false,
-					"is_virtual": false
+					"is_virtual": false,
+					"featured_image": {
+						"$media": {
+							"file": "assets/enamel-mug.jpg",
+							"alt": "Speckled white enamel camping mug with a black rim"
+						}
+					},
+					"gallery_2": {
+						"$media": {
+							"file": "assets/enamel-mug-detail.jpg",
+							"alt": "Speckled white enamel camping mug with a black rim"
+						}
+					}
 				},
 				"taxonomies": {
 					"product_category": [
@@ -1439,7 +1451,13 @@
 					"shipping_class_slug": null,
 					"featured": false,
 					"is_downloadable": false,
-					"is_virtual": false
+					"is_virtual": false,
+					"featured_image": {
+						"$media": {
+							"file": "assets/logo-tee.jpg",
+							"alt": "Person wearing a white crew-neck logo t-shirt"
+						}
+					}
 				},
 				"taxonomies": {
 					"product_category": [
@@ -1478,7 +1496,13 @@
 					"child_product_ids": [
 						"enamel-mug",
 						"graphic-tee"
-					]
+					],
+					"featured_image": {
+						"$media": {
+							"file": "assets/starter-bundle.jpg",
+							"alt": "Stacked kraft gift boxes for the starter bundle"
+						}
+					}
 				},
 				"taxonomies": {
 					"product_category": [
@@ -1516,7 +1540,13 @@
 					"is_downloadable": false,
 					"is_virtual": false,
 					"product_url": "https://example.com/product",
-					"button_text": "Buy on partner site"
+					"button_text": "Buy on partner site",
+					"featured_image": {
+						"$media": {
+							"file": "assets/partner-good.jpg",
+							"alt": "Tan leather messenger bag from a partner maker"
+						}
+					}
 				},
 				"taxonomies": {
 					"product_category": [
@@ -1554,6 +1584,12 @@
 					"subscription_config": {
 						"interval": "month",
 						"intervalCount": 1
+					},
+					"featured_image": {
+						"$media": {
+							"file": "assets/monthly-box.jpg",
+							"alt": "Hands taping a cardboard subscription box"
+						}
 					}
 				},
 				"taxonomies": {
@@ -1591,7 +1627,13 @@
 					"featured": false,
 					"is_downloadable": true,
 					"is_virtual": true,
-					"downloadable_files": []
+					"downloadable_files": [],
+					"featured_image": {
+						"$media": {
+							"file": "assets/design-templates.jpg",
+							"alt": "Laptop showing a design-system interface"
+						}
+					}
 				},
 				"taxonomies": {
 					"product_category": [
@@ -1615,7 +1657,13 @@
 					"subtitle": "Physical goods and digital files from one catalogue.",
 					"cta_label": "Shop now",
 					"cta_href": "/shop",
-					"bg_type": "gradient",
+					"bg_type": "image",
+					"bg_image": {
+						"$media": {
+							"file": "assets/shop-collection.jpg",
+							"alt": "Clothing and goods on a shop rail"
+						}
+					},
 					"bg_css": "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
 					"accent_css": "linear-gradient(90deg, #c8a46e, #8b6520)",
 					"sort_order": 10
@@ -1631,7 +1679,13 @@
 					"subtitle": "Download the files as soon as you pay.",
 					"cta_label": "Browse digital",
 					"cta_href": "/category/digital-downloads",
-					"bg_type": "gradient",
+					"bg_type": "image",
+					"bg_image": {
+						"$media": {
+							"file": "assets/design-templates.jpg",
+							"alt": "Design work on a laptop"
+						}
+					},
 					"bg_css": "radial-gradient(ellipse at 30% 60%, #00102a 0%, #0b0b0b 70%)",
 					"accent_css": "linear-gradient(90deg, #5b9bd5, #1a4a8a)",
 					"sort_order": 20
@@ -1647,7 +1701,13 @@
 					"subtitle": "A thoughtfully assembled box of goods, delivered to your door every month.",
 					"cta_label": "Explore boxes",
 					"cta_href": "/category/subscriptions",
-					"bg_type": "gradient",
+					"bg_type": "image",
+					"bg_image": {
+						"$media": {
+							"file": "assets/monthly-box.jpg",
+							"alt": "Hands taping a cardboard subscription box"
+						}
+					},
 					"bg_css": "radial-gradient(ellipse at 60% 40%, #001a0a 0%, #0b0b0b 70%)",
 					"accent_css": "linear-gradient(90deg, #4caf78, #1a5c35)",
 					"sort_order": 30
@@ -1662,6 +1722,12 @@
 				"data": {
 					"title": "The Craft of Enamel: Behind Our Signature Mugs",
 					"excerpt": "Every enamel mug in The Edit is dipped and fired by hand. Here's what goes into one.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/enamel-mugs-toast.jpg",
+							"alt": "Two enamel mugs clinked together over a fire"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
 					"author_name": "Maren Osei",
 					"published_date": "2026-03-12T09:00:00.000Z",
@@ -1844,6 +1910,12 @@
 				"data": {
 					"title": "Why We Ship Monthly Boxes Instead of Bigger Catalogues",
 					"excerpt": "Three years in, subscription boxes are still our favourite product. Here's why constraint beats abundance.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/monthly-box.jpg",
+							"alt": "Hands taping a cardboard subscription box"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
 					"author_name": "Theo Park",
 					"published_date": "2026-03-04T09:00:00.000Z",
@@ -2012,6 +2084,12 @@
 				"data": {
 					"title": "In Defence of the Logo Tee",
 					"excerpt": "The plain T-shirt is having a moment again. We make the case for putting a small mark back on it.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/logo-tee.jpg",
+							"alt": "Person wearing a white crew-neck logo t-shirt"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #1a0f00 0%, #0b0b0b 100%)",
 					"author_name": "Priya Nair",
 					"published_date": "2026-02-22T09:00:00.000Z",
@@ -2150,6 +2228,12 @@
 				"data": {
 					"title": "How to Pick the Right Subscription Box",
 					"excerpt": "Four questions we ask any customer who's on the fence between our Monthly, Quarterly, and Annual plans.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/starter-bundle.jpg",
+							"alt": "Stacked subscription gift boxes"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
 					"author_name": "Theo Park",
 					"published_date": "2026-02-14T09:00:00.000Z",
@@ -2296,6 +2380,12 @@
 				"data": {
 					"title": "The Quiet Return of the Digital Download",
 					"excerpt": "Streaming was meant to be the end of ownership. Our digital download numbers have tripled. Here's what's going on.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/design-templates.jpg",
+							"alt": "Design files on a laptop"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #00102a 0%, #0b0b0b 100%)",
 					"author_name": "Maren Osei",
 					"published_date": "2026-02-02T09:00:00.000Z",
@@ -2450,6 +2540,12 @@
 				"data": {
 					"title": "The Gifting Guide for People Who Don't Do Gifts",
 					"excerpt": "Seven quietly excellent things from The Edit, picked for the hardest person on your list: the one who says they don't want anything.",
+					"cover_image": {
+						"$media": {
+							"file": "assets/gifting.jpg",
+							"alt": "Kraft gift box tied with a ribbon"
+						}
+					},
 					"cover_gradient": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
 					"author_name": "Priya Nair",
 					"published_date": "2026-01-20T09:00:00.000Z",
@@ -2669,6 +2765,12 @@
 					"href": "/category/physical-goods",
 					"size": "large",
 					"bg_css": "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+					"image": {
+						"$media": {
+							"file": "assets/physical-goods.jpg",
+							"alt": "Kitchen of well-made everyday objects"
+						}
+					},
 					"sort_order": 10
 				}
 			},
@@ -2682,6 +2784,12 @@
 					"href": "/category/digital-downloads",
 					"size": "small",
 					"bg_css": "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
+					"image": {
+						"$media": {
+							"file": "assets/digital-downloads.jpg",
+							"alt": "Laptop on a desk for digital downloads"
+						}
+					},
 					"sort_order": 20
 				}
 			},
@@ -2695,6 +2803,12 @@
 					"href": "/category/subscriptions",
 					"size": "small",
 					"bg_css": "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
+					"image": {
+						"$media": {
+							"file": "assets/monthly-box.jpg",
+							"alt": "Hands taping a cardboard subscription box"
+						}
+					},
 					"sort_order": 30
 				}
 			},
@@ -2708,6 +2822,12 @@
 					"href": "/category/bundles",
 					"size": "large",
 					"bg_css": "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
+					"image": {
+						"$media": {
+							"file": "assets/bundles.jpg",
+							"alt": "Stacked kraft boxes for bundles"
+						}
+					},
 					"sort_order": 40
 				}
 			}

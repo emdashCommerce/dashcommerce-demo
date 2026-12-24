@@ -9,6 +9,7 @@ import AnnouncementBar from "./AnnouncementBar.astro";
 import SiteLogo from "./SiteLogo.astro";
 import { SKIN_MENU, activeSkinMenuId, skinHref } from "../lib/skins";
 import { IS_MARKETPLACE } from "../lib/store-mode";
+import { categoryPhoto } from "../lib/demo-media";
 import type { ActiveSkin } from "@dashcommerce/core/astro";
 
 interface Props {
@@ -64,6 +65,10 @@ function isActive(href: string | undefined): boolean {
   if (target === "/") return currentPath === "/";
   return currentPath === target || currentPath.startsWith(`${target}/`);
 }
+
+function menuThumb(url: string | undefined): string | null {
+  return categoryPhoto(url)?.src ?? null;
+}
 ---
 
 <AnnouncementBar />
@@ -92,10 +97,16 @@ function isActive(href: string | undefined): boolean {
                 </a>
                 {hasChildren && (
                   <div class="mobile-nav-children">
-                    {link.children.map((cat) => (
+                    {link.children.map((cat) => {
+                      const thumb = menuThumb(cat.url);
+                      return (
                       <Fragment>
                         <a href={cat.url} class="mobile-nav-sublink" data-nav-close>
-                          <span class={`mobile-nav-dot ${cat.cssClasses ?? ""}`.trim()}></span>
+                          <span class={`mobile-nav-dot ${cat.cssClasses ?? ""}`.trim()}>
+                            {thumb && (
+                              <img src={thumb} alt="" width="40" height="40" />
+                            )}
+                          </span>
                           <span>
                             <strong>{cat.label}</strong>
                             {cat.titleAttr && <em>{cat.titleAttr}</em>}
@@ -122,7 +133,8 @@ function isActive(href: string | undefined): boolean {
                           </div>
                         )}
                       </Fragment>
-                    ))}
+                    );
+                    })}
                   </div>
                 )}
               </div>
@@ -235,18 +247,25 @@ function isActive(href: string | undefined): boolean {
                     </div>
                   ) : (
                     <div class="mega-cats">
-                      {link.children.map((cat) => (
+                      {link.children.map((cat) => {
+                        const thumb = menuThumb(cat.url);
+                        return (
                         <a
                           href={cat.url}
                           class={`mega-cat ${cat.cssClasses ?? ""}`.trim()}
                         >
-                          <div class="mega-cat-bg"></div>
+                          {thumb ? (
+                            <img src={thumb} alt="" class="mega-cat-photo" />
+                          ) : (
+                            <div class="mega-cat-bg"></div>
+                          )}
                           <div class="mega-cat-body">
                             <strong>{cat.label}</strong>
                             {cat.titleAttr && <span>{cat.titleAttr}</span>}
                           </div>
                         </a>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -538,12 +557,12 @@ function isActive(href: string | undefined): boolean {
     position: relative;
     border-radius: var(--radius);
     overflow: hidden;
-    padding: 1.25rem;
+    padding: 1.35rem 1.25rem 1.2rem;
     text-decoration: none;
     display: flex;
     flex-direction: column;
     gap: .25rem;
-    min-height: 90px;
+    min-height: 112px;
     transition: transform .2s var(--ease);
   }
   .mega-cat:hover { transform: translateY(-2px); }
@@ -552,14 +571,27 @@ function isActive(href: string | undefined): boolean {
     background: var(--grad-amber);
     transition: opacity .2s;
   }
+  .mega-cat-photo {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   .mega-cat.grad-amber  .mega-cat-bg { background: var(--grad-amber); }
   .mega-cat.grad-blue   .mega-cat-bg { background: var(--grad-blue); }
   .mega-cat.grad-green  .mega-cat-bg { background: var(--grad-green); }
   .mega-cat.grad-purple .mega-cat-bg { background: var(--grad-purple); }
   .mega-cat:hover .mega-cat-bg { opacity: .85; }
+  .mega-cat::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.12) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
   .mega-cat-body {
     position: relative; z-index: 1;
-    display: flex; flex-direction: column; gap: .2rem;
+    display: flex; flex-direction: column; gap: .25rem;
   }
   .mega-cat-body strong {
     font-size: .9rem;
@@ -747,9 +779,15 @@ function isActive(href: string | undefined): boolean {
   }
   .mobile-nav-dot {
     flex-shrink: 0;
-    width: 32px; height: 32px;
+    width: 40px; height: 40px;
     border-radius: var(--radius);
     background: var(--grad-amber);
+    overflow: hidden;
+  }
+  .mobile-nav-dot img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
   }
   .mobile-nav-dot.grad-amber  { background: var(--grad-amber); }
   .mobile-nav-dot.grad-blue   { background: var(--grad-blue); }
