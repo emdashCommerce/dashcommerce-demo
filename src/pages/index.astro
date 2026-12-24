@@ -244,7 +244,7 @@ const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     bgCustom: false,
     bgImage: "/demo-media/shop-collection.jpg",
     bgFocal: "center",
-    bgOverlay: "linear-gradient(90deg, rgba(11,11,11,.78) 0%, rgba(11,11,11,.35) 100%)",
+    bgOverlay: "linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.40) 45%, rgba(10,10,12,0.18) 100%)",
     videoUrl: "",
     videoKind: null,
     videoPoster: null,
@@ -324,7 +324,7 @@ try {
         bgFocal: String(e.data.bg_focal_point ?? "center"),
         bgOverlay: String(
           e.data.bg_overlay ??
-            "linear-gradient(90deg, rgba(11,11,11,.78) 0%, rgba(11,11,11,.35) 100%)",
+            "linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.40) 45%, rgba(10,10,12,0.18) 100%)",
         ),
         videoUrl: video.src,
         videoKind: video.kind,
@@ -909,9 +909,16 @@ const marqueeLoop = marqueeItems.length
     content: "";
     position: absolute;
     inset: -1.25rem -1.5rem;
-    background: radial-gradient(ellipse at 20% 40%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08) 72%);
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
     z-index: -1;
     pointer-events: none;
+  }
+  /* Skin hero cards are sometimes a translucent mix. Make the fill
+     opaque so type over a photo stays at least 7:1. */
+  :global(html[data-skin]) .hero-layout-full:has(.hero-bg-media) .hero-copy:not([data-hero-panel="none"]) {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   /* Merchant "none" beats skins that still paint a card on .hero-copy. */
   :global(html[data-skin]) .hero-layout-full:has(.hero-bg-media) .hero-copy[data-hero-panel="none"] {
@@ -1204,10 +1211,9 @@ const marqueeLoop = marqueeItems.length
 
   .bento-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.18) 48%, transparent 72%);
-    transition: opacity .3s;
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
+    pointer-events: none;
   }
-  .bento-tile:hover .bento-overlay { opacity: .9; }
 
   .bento-body {
     position: relative; z-index: 1;
@@ -1218,6 +1224,18 @@ const marqueeLoop = marqueeItems.length
   .bento-large .bento-body {
     padding: 1.75rem 1.7rem 1.85rem;
     gap: .45rem;
+  }
+  /* Default (Obsidian) paints labels over the photo. Skins restyle the
+     tile into photo-on-top + solid text band, so white-on-scrim stays
+     scoped to the unskinned storefront. */
+  :global(html:not([data-skin])) .bento-body {
+    width: 100%;
+    background: linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.22) 70%, transparent 100%);
+  }
+  :global(html:not([data-skin])) .bento-desc,
+  :global(html:not([data-skin])) .bento-label {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.72), 0 6px 18px rgba(0,0,0,.45);
   }
   .bento-desc {
     font-size: .78rem;

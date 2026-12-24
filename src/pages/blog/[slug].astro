@@ -262,7 +262,7 @@ const primaryTerm = primaryCategory
   }
   .article-hero-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(11,11,11,.55) 0%, rgba(11,11,11,.85) 100%);
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
   }
   .article-hero-inner {
     position: relative;
@@ -308,6 +308,15 @@ const primaryTerm = primaryCategory
     line-height: 1.65;
     margin: 0 0 2rem;
     max-width: 58ch;
+  }
+
+  .article-hero:has(.article-hero-media) :is(.article-title, .article-excerpt) {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.72), 0 8px 28px rgba(0,0,0,.45);
+  }
+  .article-hero:has(.article-hero-media) :is(.article-breadcrumb, .article-breadcrumb a, .article-meta) {
+    color: rgba(255,255,255,.92);
+    text-shadow: 0 1px 2px rgba(0,0,0,.72);
   }
 
   .article-meta {
