@@ -1,0 +1,55 @@
+---
+/**
+ * Renders a catalogue photograph from either EmDash CMS media or a static
+ * `/demo-media/` URL. Cards, menus, heroes and journal covers all go through
+ * here so a missing CMS upload still shows a real photo of the item.
+ */
+import type { MediaValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface Props {
+	image: string | MediaValue | null | undefined;
+	alt?: string;
+	class?: string;
+	loading?: "eager" | "lazy";
+	style?: string;
+}
+
+const {
+	image,
+	alt = "",
+	class: className = "",
+	loading = "lazy",
+	style,
+} = Astro.props;
+
+const isUrl = typeof image === "string";
+---
+
+{isUrl && image && (
+	<img
+		src={image}
+		alt={alt}
+		class={className}
+		loading={loading}
+		decoding="async"
+		style={style}
+	/>
+)}
+{!isUrl && image && (
+	<Image
+		image={image}
+		alt={alt}
+		class={className}
+		loading={loading}
+		decoding="async"
+		style={style}
+	/>
+)}
+
+<style>
+	img {
+		display: block;
+		object-fit: cover;
+	}
+</style>

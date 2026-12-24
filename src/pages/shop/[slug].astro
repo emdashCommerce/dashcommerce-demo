@@ -1,13 +1,15 @@
 ---
 import type { PortableTextBlock } from "emdash";
 import { getEmDashCollection, getEntryTerms } from "emdash";
-import { Image, PortableText } from "emdash/ui";
+import { PortableText } from "emdash/ui";
+import CatalogPhoto from "../../components/CatalogPhoto.astro";
 import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 import ProductDetails, { type ProductDetailsProduct } from "@dashcommerce/core/astro/components/ProductDetails.astro";
 import SandboxedProductInfo from "../../components/SandboxedProductInfo.astro";
 import { SANDBOXED } from "../../lib/edition";
 import { pickProductImage } from "../../lib/product-image";
+import { productGallerySrcs } from "../../lib/demo-media";
 import { formatPrice } from "../../lib/price";
 import { loadStorefrontTextOverrides, minorUnitsFactor, scriptJson, shopperCurrency, storeOrigin, t } from "@dashcommerce/core/astro";
 
@@ -48,13 +50,17 @@ const productTags = await getEntryTerms(
 // Build the gallery from featured_image + gallery_2..5. EmDash's `image`
 // field stores either a MediaValue object, a bare URL string, or null.
 // Anything falsy is skipped so the thumbnail row only shows real images.
-const galleryImages = [
+const cmsGallery = [
   d.featured_image,
   d.gallery_2,
   d.gallery_3,
   d.gallery_4,
   d.gallery_5,
 ].filter((v): v is NonNullable<typeof v> => Boolean(v));
+const galleryImages =
+  cmsGallery.length > 0
+    ? cmsGallery
+    : productGallerySrcs(String(d.slug ?? slug));
 const hasGallery = galleryImages.length > 0;
 
 // Related products (same type, different product)
@@ -228,7 +234,7 @@ const metaDescription = descPlain.length > 0
             <img class="pdp-variant-img" data-pdp-variant-img hidden alt="" />
             {galleryImages.map((img, i) => (
               <div class="pdp-main-slot" data-pdp-slot={i} data-active={i === 0 ? "true" : "false"}>
-                <Image image={img} alt={`${d.title ?? "Product"} image ${i + 1}`} />
+                <CatalogPhoto image={img} alt={`${d.title ?? "Product"} image ${i + 1}`} />
               </div>
             ))}
           </div>
@@ -243,7 +249,7 @@ const metaDescription = descPlain.length > 0
                   aria-label={t("product.showImage", text, { n: i + 1 })}
                   data-pdp-thumb={i}
                 >
-                  <Image image={img} alt="" />
+                  <CatalogPhoto image={img} alt="" />
                 </button>
               ))}
             </div>
@@ -331,7 +337,7 @@ const metaDescription = descPlain.length > 0
         {relatedCards.map((c) => (
           <a href={c.href} class="related-card">
             <div class="related-img" style={`background: ${c.grad};`}>
-              {c.image ? <Image image={c.image} alt={c.title} /> : <ProductArt type={c.type} title={c.title} />}
+              {c.image ? <CatalogPhoto image={c.image} alt={c.title} /> : <ProductArt type={c.type} title={c.title} />}
             </div>
             <div class="related-body">
               <h3>{c.title}</h3>
@@ -396,7 +402,7 @@ const metaDescription = descPlain.length > 0
   }
   .pdp-main-slot[data-active="true"] { opacity: 1; visibility: visible; }
   .pdp-main-slot :global(img) {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; max-width: none; object-fit: cover; display: block;
   }
   .pdp-variant-img {
     position: absolute; inset: 0; z-index: 2;
@@ -421,7 +427,7 @@ const metaDescription = descPlain.length > 0
     transition: border-color .2s, transform .2s var(--ease);
   }
   .pdp-thumb :global(img) {
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; max-width: none; object-fit: cover; display: block;
   }
   .pdp-thumb:hover { border-color: var(--border-mid); }
   .pdp-thumb[aria-selected="true"] {
@@ -571,9 +577,9 @@ const metaDescription = descPlain.length > 0
   }
   .related-img :global(img) {
     position: absolute; inset: 0;
-    width: 100%; height: 100%; object-fit: cover; display: block;
+    width: 100%; height: 100%; max-width: none; object-fit: cover; display: block;
   }
-  .related-body { padding: .875rem 1rem; }
+  .related-body { padding: 1.05rem 1.15rem 1.2rem; }
   .related-body h3 {
     font-family: var(--font-display);
     font-size: .95rem; font-weight: 600;

@@ -6,8 +6,10 @@ import {
   getEntriesByTerm,
   getTerm,
 } from "emdash";
-import { Image, PortableText } from "emdash/ui";
+import { PortableText } from "emdash/ui";
+import CatalogPhoto from "../../components/CatalogPhoto.astro";
 import ProductArt from "../../components/ProductArt.astro";
+import { postPhoto } from "../../lib/demo-media";
 import Shop from "../../layouts/Shop.astro";
 import { loadStorefrontTextOverrides, t } from "@dashcommerce/core/astro";
 
@@ -23,7 +25,7 @@ if (!post) return Astro.redirect("/blog", 302);
 
 const title = post.data.title ?? "";
 const excerpt = post.data.excerpt ?? "";
-const coverImage = post.data.cover_image ?? null;
+const coverImage = post.data.cover_image ?? postPhoto(slug)?.src ?? null;
 const coverGradient =
   post.data.cover_gradient ??
   "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)";
@@ -113,7 +115,7 @@ for (const c of categories) {
       gradient:
         peerData.cover_gradient ??
         "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
-      cover: peerData.cover_image ?? null,
+      cover: peerData.cover_image ?? postPhoto(peerData.slug ?? p.id)?.src ?? null,
       date: fmtDate(peerData.published_date ?? peerData.publishedAt),
       minutes: peerData.reading_minutes ?? 0,
     });
@@ -136,7 +138,7 @@ const primaryTerm = primaryCategory
   <header class="article-hero" style={`background: ${coverGradient};`}>
     {coverImage && (
       <div class="article-hero-media">
-        <Image image={coverImage} alt="" class="article-hero-img" loading="eager" />
+        <CatalogPhoto image={coverImage} alt={title} class="article-hero-img" loading="eager" />
         <div class="article-hero-overlay"></div>
       </div>
     )}
@@ -216,7 +218,7 @@ const primaryTerm = primaryCategory
               <a href={r.href} class="related-card" aria-label={r.title}>
                 <div class="related-card-img" style={`background: ${r.gradient};`}>
                   {r.cover && (
-                    <Image image={r.cover} alt="" class="related-card-cover" loading="lazy" />
+                    <CatalogPhoto image={r.cover} alt={r.title} class="related-card-cover" loading="lazy" />
                   )}
                   {!r.cover && <ProductArt title={r.title} />}
                 </div>
@@ -252,13 +254,15 @@ const primaryTerm = primaryCategory
     position: absolute; inset: 0;
     z-index: 0;
   }
-  .article-hero-img {
+  .article-hero-media :global(img) {
     width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover;
+    display: block;
   }
   .article-hero-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(11,11,11,.55) 0%, rgba(11,11,11,.85) 100%);
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
   }
   .article-hero-inner {
     position: relative;
@@ -304,6 +308,15 @@ const primaryTerm = primaryCategory
     line-height: 1.65;
     margin: 0 0 2rem;
     max-width: 58ch;
+  }
+
+  .article-hero:has(.article-hero-media) :is(.article-title, .article-excerpt) {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.72), 0 8px 28px rgba(0,0,0,.45);
+  }
+  .article-hero:has(.article-hero-media) :is(.article-breadcrumb, .article-breadcrumb a, .article-meta) {
+    color: rgba(255,255,255,.92);
+    text-shadow: 0 1px 2px rgba(0,0,0,.72);
   }
 
   .article-meta {
@@ -487,22 +500,33 @@ const primaryTerm = primaryCategory
     display: flex; flex-direction: column;
     text-decoration: none;
     color: inherit;
-    transition: transform .25s var(--ease);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    height: 100%;
+    transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
   }
-  .related-card:hover { transform: translateY(-3px); }
+  .related-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-mid);
+    box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  }
   .related-card-img {
     aspect-ratio: 4/3;
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) - 2px);
     overflow: hidden;
-    margin-bottom: 1rem;
+    margin: .85rem .85rem 0;
   }
-  .related-card-cover {
+  .related-card-img :global(img) {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover;
+    display: block;
   }
-  .related-card-body { display: flex; flex-direction: column; gap: .5rem; }
+  .related-card-body { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem 1.2rem 1.3rem; }
   .related-card-body h3 {
     font-family: var(--font-display);
     font-size: 1.05rem;

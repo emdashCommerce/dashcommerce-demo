@@ -6,9 +6,10 @@ import {
   getTaxonomyTerms,
   getTerm,
 } from "emdash";
-import { Image } from "emdash/ui";
+import CatalogPhoto from "../../../components/CatalogPhoto.astro";
 import ProductArt from "../../../components/ProductArt.astro";
 import Shop from "../../../layouts/Shop.astro";
+import { postPhoto } from "../../../lib/demo-media";
 import { loadStorefrontTextOverrides, t } from "@dashcommerce/core/astro";
 
 export const prerender = false;
@@ -71,7 +72,7 @@ const cards: Card[] = sorted.map((p) => ({
   href: `/blog/${p.data.slug ?? p.id}`,
   title: p.data.title ?? "",
   excerpt: p.data.excerpt ?? "",
-  cover: p.data.cover_image ?? null,
+  cover: p.data.cover_image ?? postPhoto(String(p.data.slug ?? p.id))?.src ?? null,
   gradient:
     p.data.cover_gradient ??
     "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
@@ -136,7 +137,7 @@ const cards: Card[] = sorted.map((p) => ({
             <a href={c.href} class="blog-card" aria-label={c.title}>
               <div class="blog-card-img" style={`background: ${c.gradient};`}>
                 {c.cover && (
-                  <Image image={c.cover} alt="" class="blog-card-cover" loading="lazy" />
+                  <CatalogPhoto image={c.cover} alt={c.title} class="blog-card-cover" loading="lazy" />
                 )}
                 {!c.cover && <ProductArt title={c.title} />}
                 <div class="blog-card-view">{t("blog.read", text)}</div>
@@ -245,20 +246,31 @@ const cards: Card[] = sorted.map((p) => ({
   .blog-card {
     display: flex; flex-direction: column;
     text-decoration: none; color: inherit;
-    transition: transform .25s var(--ease);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    height: 100%;
+    transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
   }
-  .blog-card:hover { transform: translateY(-3px); }
+  .blog-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-mid);
+    box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  }
   .blog-card-img {
     position: relative;
     aspect-ratio: 4/3;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) - 2px);
     overflow: hidden;
-    margin-bottom: 1.25rem;
+    margin: .85rem .85rem 0;
   }
-  .blog-card-cover {
+  .blog-card-img :global(img) {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover;
+    display: block;
   }
   .blog-card-view {
     position: absolute; inset: 0;
@@ -270,7 +282,7 @@ const cards: Card[] = sorted.map((p) => ({
     transition: opacity .25s;
   }
   .blog-card:hover .blog-card-view { opacity: 1; }
-  .blog-card-body { display: flex; flex-direction: column; gap: .5rem; }
+  .blog-card-body { display: flex; flex-direction: column; gap: .55rem; padding: 1.15rem 1.25rem 1.4rem; }
   .blog-card-title {
     font-family: var(--font-display);
     font-size: 1.15rem;
