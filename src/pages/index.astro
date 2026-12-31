@@ -3,10 +3,12 @@ import type { MediaValue } from "emdash";
 import { getEmDashCollection, getEntryTerms } from "emdash";
 import { Image } from "emdash/ui";
 import Banner from "../components/Banner.astro";
+import CatalogPhoto from "../components/CatalogPhoto.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import ProductArt from "../components/ProductArt.astro";
 import Shop from "../layouts/Shop.astro";
 import { pickProductImage } from "../lib/product-image";
+import { categoryPhoto, heroPhoto, postPhoto } from "../lib/demo-media";
 import { formatPrice, type PriceMap } from "../lib/price";
 import { getSiteMeta } from "../lib/site-meta";
 import { loadStorefrontTextOverrides, shopperCurrency, t } from "@dashcommerce/core/astro";
@@ -73,7 +75,7 @@ try {
         href: `/blog/${p.data.slug ?? p.id}`,
         title: p.data.title ?? "",
         excerpt: p.data.excerpt ?? "",
-        cover: p.data.cover_image ?? null,
+        cover: p.data.cover_image ?? postPhoto(String(p.data.slug ?? p.id))?.src ?? null,
         gradient:
           p.data.cover_gradient ??
           "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
@@ -237,12 +239,12 @@ const DEFAULT_HERO_SLIDES: HeroSlide[] = [
     panelStyle: "card",
     panelWidth: "auto",
     panelAlign: "left",
-    bgType: "gradient",
+    bgType: "image",
     bgCss: "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
     bgCustom: false,
-    bgImage: null,
+    bgImage: "/demo-media/shop-collection.jpg",
     bgFocal: "center",
-    bgOverlay: "linear-gradient(90deg, rgba(11,11,11,.78) 0%, rgba(11,11,11,.35) 100%)",
+    bgOverlay: "linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.40) 45%, rgba(10,10,12,0.18) 100%)",
     videoUrl: "",
     videoKind: null,
     videoPoster: null,
@@ -273,7 +275,12 @@ try {
       // Priority: video URL → image → whatever the dropdown said (or
       // gradient as last resort).
       const videoUrl = String(e.data.bg_video_url ?? "").trim();
-      const hasImage = Boolean(e.data.bg_image);
+      const fallbackHero = heroPhoto(String(e.id));
+      const bgImage = (e.data.bg_image ?? fallbackHero?.src ?? null) as
+        | string
+        | MediaValue
+        | null;
+      const hasImage = Boolean(bgImage);
       const rawType = String(e.data.bg_type ?? "gradient");
       const bgType: BgType = videoUrl
         ? "video"
@@ -313,11 +320,11 @@ try {
           e.data.bg_css ?? "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
         ),
         bgCustom: isCustomGradient(String(e.data.bg_css ?? "")),
-        bgImage: e.data.bg_image ?? null,
+        bgImage,
         bgFocal: String(e.data.bg_focal_point ?? "center"),
         bgOverlay: String(
           e.data.bg_overlay ??
-            "linear-gradient(90deg, rgba(11,11,11,.78) 0%, rgba(11,11,11,.35) 100%)",
+            "linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.40) 45%, rgba(10,10,12,0.18) 100%)",
         ),
         videoUrl: video.src,
         videoKind: video.kind,
@@ -363,7 +370,9 @@ try {
       bg:
         e.data.bg_css ?? "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
       size: (e.data.size === "small" ? "small" : "large") as "small" | "large",
-      image: (e.data.image ?? null) as string | MediaValue | null,
+      image: (e.data.image ??
+        categoryPhoto(e.data.href)?.src ??
+        null) as string | MediaValue | null,
     }));
 } catch {
   categories = [];
@@ -442,12 +451,11 @@ const marqueeLoop = marqueeItems.length
         <!-- Background media layer (image or video). Sits under the overlay + content. -->
         {slide.layout === "full" && slide.bgType === "image" && slide.bgImage && (
           <div class="hero-bg-media">
-            <Image
+            <CatalogPhoto
               image={slide.bgImage}
               alt=""
               class="hero-bg-img"
               loading={i === 0 ? "eager" : "lazy"}
-              decoding="async"
               style={`object-position: ${slide.bgFocal};`}
             />
           </div>
@@ -512,12 +520,11 @@ const marqueeLoop = marqueeItems.length
           <div class="hero-visual" aria-hidden="true">
             <div class="hero-visual-inner">
               {slide.layout === "split" && slide.bgType === "image" && slide.bgImage ? (
-                <Image
+                <CatalogPhoto
                   image={slide.bgImage}
                   alt=""
                   class="hero-visual-photo"
                   loading={i === 0 ? "eager" : "lazy"}
-                  decoding="async"
                   style={`object-position: ${slide.bgFocal};`}
                 />
               ) : slide.layout === "split" && slide.bgType === "video" && slide.videoKind === "mp4" && slide.videoUrl ? (
@@ -541,7 +548,7 @@ const marqueeLoop = marqueeItems.length
                 <a href={featuredSlug} class="hero-product-card">
                   <div class="hero-product-img" style={`background: ${featuredGrad};`}>
                     {featuredImage ? (
-                      <Image image={featuredImage} alt="" class="hero-product-photo" loading="lazy" />
+                      <CatalogPhoto image={featuredImage} alt={featuredTitle} class="hero-product-photo" loading="lazy" />
                     ) : (
                       <ProductArt type={featuredType} title={featuredTitle} />
                     )}
@@ -596,36 +603,34 @@ const marqueeLoop = marqueeItems.length
 
   <!-- ═══════════ CATEGORIES BENTO ═══════════ -->
   {categories.length > 0 && (
-    <>
+    <section class="section container section-bento-grid">
       <SectionHeader
         slug="homepage-bento"
         fallbackEyebrow={t("home.bentoEyebrow", text)}
         fallbackTitle={t("home.bentoTitle", text)}
       />
-      <section class="section container section-bento-grid">
-        <div class="bento-grid">
-          {categories.map((cat) => (
-            <a
-              href={cat.href}
-              class={`bento-tile bento-${cat.size}`}
-              style={`background: ${cat.bg};`}
-            >
-              {cat.image ? (
-                <Image image={cat.image} alt="" class="bento-img" loading="lazy" />
-              ) : (
-                <ProductArt title={cat.label} />
-              )}
-              <div class="bento-overlay"></div>
-              <div class="bento-body">
-                <p class="bento-desc">{cat.desc}</p>
-                <strong class="bento-label">{cat.label}</strong>
-                <span class="bento-arrow">→</span>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-    </>
+      <div class="bento-grid">
+        {categories.map((cat) => (
+          <a
+            href={cat.href}
+            class={`bento-tile bento-${cat.size}`}
+            style={`background: ${cat.bg};`}
+          >
+            {cat.image ? (
+              <CatalogPhoto image={cat.image} alt={cat.label} class="bento-img" loading="lazy" />
+            ) : (
+              <ProductArt title={cat.label} />
+            )}
+            <div class="bento-overlay"></div>
+            <div class="bento-body">
+              <p class="bento-desc">{cat.desc}</p>
+              <strong class="bento-label">{cat.label}</strong>
+              <span class="bento-arrow">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
   )}
 
   <!-- ═══════════ PRODUCT GRID ═══════════ -->
@@ -646,7 +651,7 @@ const marqueeLoop = marqueeItems.length
               {(c.isOut || recentStockIds[i]) && <span class="product-badge-out" data-dc-sold-out-badge hidden={!c.isOut}>{t("product.soldOut", text)}</span>}
               {c.isFeat && <span class="product-badge-feat">{t("product.featured", text)}</span>}
               {c.image ? (
-                <Image image={c.image} alt="" class="product-card-photo" loading="lazy" />
+                <CatalogPhoto image={c.image} alt={c.title} class="product-card-photo" loading="lazy" />
               ) : (
                 <ProductArt type={c.type} title={c.title} />
               )}
@@ -700,7 +705,7 @@ const marqueeLoop = marqueeItems.length
               <a href={p.href} class="journal-card" aria-label={p.title}>
                 <div class="journal-card-img" style={`background: ${p.gradient};`}>
                   {p.cover ? (
-                    <Image image={p.cover} alt="" class="journal-card-cover" loading="lazy" />
+                    <CatalogPhoto image={p.cover} alt={p.title} class="journal-card-cover" loading="lazy" />
                   ) : (
                     <ProductArt title={p.title} />
                   )}
@@ -776,11 +781,13 @@ const marqueeLoop = marqueeItems.length
     z-index: 0;
     overflow: hidden;
   }
+  .hero-bg-media :global(img),
   .hero-bg-img,
   .hero-bg-video,
   .hero-bg-iframe {
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
     display: block;
   }
@@ -902,9 +909,16 @@ const marqueeLoop = marqueeItems.length
     content: "";
     position: absolute;
     inset: -1.25rem -1.5rem;
-    background: radial-gradient(ellipse at 20% 40%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.08) 72%);
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
     z-index: -1;
     pointer-events: none;
+  }
+  /* Skin hero cards are sometimes a translucent mix. Make the fill
+     opaque so type over a photo stays at least 7:1. */
+  :global(html[data-skin]) .hero-layout-full:has(.hero-bg-media) .hero-copy:not([data-hero-panel="none"]) {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   /* Merchant "none" beats skins that still paint a card on .hero-copy. */
   :global(html[data-skin]) .hero-layout-full:has(.hero-bg-media) .hero-copy[data-hero-panel="none"] {
@@ -992,8 +1006,10 @@ const marqueeLoop = marqueeItems.length
     overflow: hidden; border-radius: var(--radius-xl);
     background: var(--bg-3);
   }
+  .hero-visual-inner :global(img),
   .hero-visual-photo {
     display: block; width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover; border: 0;
   }
   .hero-geo {
@@ -1179,10 +1195,11 @@ const marqueeLoop = marqueeItems.length
     grid-row: 1 / 3;
   }
   .bento-small { }
-  .bento-img {
+  .bento-tile :global(img) {
     position: absolute;
     inset: 0;
     width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover;
     z-index: 0;
   }
@@ -1194,15 +1211,31 @@ const marqueeLoop = marqueeItems.length
 
   .bento-overlay {
     position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 60%);
-    transition: opacity .3s;
+    background: linear-gradient(to top, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.48) 55%, rgba(10,10,12,0.12) 100%);
+    pointer-events: none;
   }
-  .bento-tile:hover .bento-overlay { opacity: .8; }
 
   .bento-body {
     position: relative; z-index: 1;
-    padding: 1.5rem;
-    display: flex; flex-direction: column; gap: .2rem;
+    padding: 1.35rem 1.4rem 1.5rem;
+    display: flex; flex-direction: column; gap: .35rem;
+    max-width: 100%;
+  }
+  .bento-large .bento-body {
+    padding: 1.75rem 1.7rem 1.85rem;
+    gap: .45rem;
+  }
+  /* Default (Obsidian) paints labels over the photo. Skins restyle the
+     tile into photo-on-top + solid text band, so white-on-scrim stays
+     scoped to the unskinned storefront. */
+  :global(html:not([data-skin])) .bento-body {
+    width: 100%;
+    background: linear-gradient(to top, rgba(10,10,12,0.72) 0%, rgba(10,10,12,0.22) 70%, transparent 100%);
+  }
+  :global(html:not([data-skin])) .bento-desc,
+  :global(html:not([data-skin])) .bento-label {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.72), 0 6px 18px rgba(0,0,0,.45);
   }
   .bento-desc {
     font-size: .78rem;
@@ -1266,19 +1299,13 @@ const marqueeLoop = marqueeItems.length
     overflow: hidden;
     flex-shrink: 0;
   }
-  .product-card-photo {
+  .product-card-img :global(img),
+  .hero-product-img :global(img) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .hero-product-photo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    max-width: none;
     object-fit: cover;
     display: block;
   }
@@ -1304,8 +1331,8 @@ const marqueeLoop = marqueeItems.length
   .product-badge-out:not([hidden]) + .product-badge-feat { display: none; }
 
   .product-card-body {
-    padding: 1rem 1.125rem 1.25rem;
-    display: flex; flex-direction: column; gap: .25rem;
+    padding: 1.15rem 1.25rem 1.4rem;
+    display: flex; flex-direction: column; gap: .4rem;
     flex: 1;
   }
   .product-card-type {
@@ -1423,7 +1450,7 @@ const marqueeLoop = marqueeItems.length
 
   /* ── From the journal (homepage preview) ── */
   .journal-strip {
-    padding: 6rem 0;
+    padding: 5.5rem 0 6.5rem;
     background: var(--bg);
     border-top: 1px solid var(--border);
   }
@@ -1483,33 +1510,49 @@ const marqueeLoop = marqueeItems.length
 
   .journal-grid {
     list-style: none;
-    margin: 0; padding: 0;
+    margin: 1.25rem 0 0; padding: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 2rem 1.75rem;
+    gap: 1.5rem;
   }
   .journal-card {
     display: flex; flex-direction: column;
     text-decoration: none;
     color: inherit;
-    transition: transform .25s var(--ease);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    height: 100%;
+    transition: transform .25s var(--ease), border-color .25s, box-shadow .25s;
   }
-  .journal-card:hover { transform: translateY(-3px); }
+  .journal-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-mid);
+    box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  }
   .journal-card-img {
     position: relative;
     aspect-ratio: 16/10;
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--radius-lg) - 2px);
     overflow: hidden;
-    margin-bottom: 1.25rem;
+    margin: .85rem .85rem 0;
   }
-  .journal-card-cover {
+  .journal-card-img :global(img) {
     position: absolute; inset: 0;
     width: 100%; height: 100%;
+    max-width: none;
     object-fit: cover;
+    display: block;
     transition: transform .5s var(--ease);
   }
-  .journal-card:hover .journal-card-cover { transform: scale(1.04); }
-  .journal-card-body { display: flex; flex-direction: column; gap: .6rem; }
+  .journal-card:hover .journal-card-img :global(img) { transform: scale(1.04); }
+  .journal-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    padding: 1.15rem 1.25rem 1.4rem;
+  }
   .journal-card-kicker {
     font-size: .7rem;
     text-transform: uppercase;

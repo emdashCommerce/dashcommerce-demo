@@ -12,12 +12,12 @@
  * accent, and the copy makes clear this is a merchandising filter
  * rather than a permanent section of the store.
  */
-import { Image } from "emdash/ui";
 import {
 	getEntriesByTerm,
 	getTaxonomyTerms,
 	getTerm,
 } from "emdash";
+import CatalogPhoto from "../../components/CatalogPhoto.astro";
 import ProductArt from "../../components/ProductArt.astro";
 import Shop from "../../layouts/Shop.astro";
 import { pickProductImage } from "../../lib/product-image";
@@ -155,12 +155,11 @@ const otherTags = otherTagCounts.filter((t) => t.count > 0);
 							>
 								<div class="tag-card-img" style={`background: ${grad};`}>
 									{img ? (
-										<Image
+										<CatalogPhoto
 											image={img}
-											alt=""
+											alt={String(d.title ?? "")}
 											class="tag-card-photo"
 											loading="lazy"
-											decoding="async"
 										/>
 									) : (
 										<ProductArt type={type} title={String(d.title ?? "")} />
@@ -321,13 +320,14 @@ const otherTags = otherTagCounts.filter((t) => t.count > 0);
 		aspect-ratio: 4/3;
 		position: relative; overflow: hidden;
 	}
-	.tag-card-photo {
+	.tag-card-img :global(img) {
 		position: absolute; inset: 0;
 		width: 100%; height: 100%;
+		max-width: none;
 		object-fit: cover;
 		transition: transform .4s var(--ease);
 	}
-	.tag-card:hover .tag-card-photo { transform: scale(1.04); }
+	.tag-card:hover .tag-card-img :global(img) { transform: scale(1.04); }
 	.tag-card-view {
 		position: absolute; inset: 0;
 		display: flex; align-items: center; justify-content: center;
@@ -348,8 +348,8 @@ const otherTags = otherTagCounts.filter((t) => t.count > 0);
 	.tag-badge-feat { background: var(--gold); color: #0b0b0b; }
 	.tag-badge-out:not([hidden]) + .tag-badge-feat { display: none; }
 	.tag-card-body {
-		padding: 1rem 1.125rem 1.25rem;
-		display: flex; flex-direction: column; gap: .35rem; flex: 1;
+		padding: 1.15rem 1.25rem 1.4rem;
+		display: flex; flex-direction: column; gap: .4rem; flex: 1;
 	}
 	.tag-card-title {
 		font-family: var(--font-display);

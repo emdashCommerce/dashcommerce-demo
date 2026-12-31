@@ -4,9 +4,11 @@
  * spanning every product type.
  *
  * The seed location (`.emdash/seed.json`) follows the convention documented
- * at https://docs.emdashcms.com/themes/creating-themes/. The matching
- * `.emdash/uploads/` directory holds any local media referenced via
- * `$media: { file: ... }` in this file.
+ * at https://docs.emdashcms.com/themes/creating-themes/. Local photographs
+ * live in `.emdash/assets/` and are referenced via
+ * `$media: { file: "assets/...", alt: "..." }`. The same files are copied
+ * to `public/demo-media/` so the storefront can fall back to a real photo
+ * when CMS media has not been ingested yet.
  *
  * Run with: `bun .emdash/build-seed.ts` from the starter package.
  */
@@ -20,6 +22,42 @@ import {
 	defineProductsCollection,
 	defineProductTaxonomies,
 } from "@dashcommerce/core";
+
+/** Local photograph relative to `.emdash/` for `$media.file`. */
+function media(file: string, alt: string) {
+	return { $media: { file, alt } };
+}
+
+const PRODUCT_MEDIA: Record<
+	string,
+	{ featured: string; gallery?: string; alt: string }
+> = {
+	"enamel-mug": {
+		featured: "assets/enamel-mug.jpg",
+		gallery: "assets/enamel-mug-detail.jpg",
+		alt: "Speckled white enamel camping mug with a black rim",
+	},
+	"graphic-tee": {
+		featured: "assets/logo-tee.jpg",
+		alt: "Person wearing a white crew-neck logo t-shirt",
+	},
+	"starter-bundle": {
+		featured: "assets/starter-bundle.jpg",
+		alt: "Stacked kraft gift boxes for the starter bundle",
+	},
+	"partner-good": {
+		featured: "assets/partner-good.jpg",
+		alt: "Tan leather messenger bag from a partner maker",
+	},
+	"monthly-box": {
+		featured: "assets/monthly-box.jpg",
+		alt: "Hands taping a cardboard subscription box",
+	},
+	"design-templates": {
+		featured: "assets/design-templates.jpg",
+		alt: "Laptop showing a design-system interface",
+	},
+};
 
 // Pull the shared demo catalog from @dashcommerce/core so the starter and the
 // `dashcommerce-merge-seed --with-demo-catalog` CLI stay in sync.
@@ -387,6 +425,10 @@ const demoPosts: DemoPost[] = [
 			title: "The Craft of Enamel: Behind Our Signature Mugs",
 			excerpt:
 				"Every enamel mug in The Edit is dipped and fired by hand. Here's what goes into one.",
+			cover_image: media(
+				"assets/enamel-mugs-toast.jpg",
+				"Two enamel mugs clinked together over a fire",
+			),
 			cover_gradient: "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
 			author_name: "Maren Osei",
 			published_date: "2026-03-12T09:00:00.000Z",
@@ -432,6 +474,10 @@ const demoPosts: DemoPost[] = [
 			title: "Why We Ship Monthly Boxes Instead of Bigger Catalogues",
 			excerpt:
 				"Three years in, subscription boxes are still our favourite product. Here's why constraint beats abundance.",
+			cover_image: media(
+				"assets/monthly-box.jpg",
+				"Hands taping a cardboard subscription box",
+			),
 			cover_gradient: "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
 			author_name: "Theo Park",
 			published_date: "2026-03-04T09:00:00.000Z",
@@ -473,6 +519,10 @@ const demoPosts: DemoPost[] = [
 			title: "In Defence of the Logo Tee",
 			excerpt:
 				"The plain T-shirt is having a moment again. We make the case for putting a small mark back on it.",
+			cover_image: media(
+				"assets/logo-tee.jpg",
+				"Person wearing a white crew-neck logo t-shirt",
+			),
 			cover_gradient: "linear-gradient(135deg, #1a0f00 0%, #0b0b0b 100%)",
 			author_name: "Priya Nair",
 			published_date: "2026-02-22T09:00:00.000Z",
@@ -509,6 +559,10 @@ const demoPosts: DemoPost[] = [
 			title: "How to Pick the Right Subscription Box",
 			excerpt:
 				"Four questions we ask any customer who's on the fence between our Monthly, Quarterly, and Annual plans.",
+			cover_image: media(
+				"assets/starter-bundle.jpg",
+				"Stacked subscription gift boxes",
+			),
 			cover_gradient: "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
 			author_name: "Theo Park",
 			published_date: "2026-02-14T09:00:00.000Z",
@@ -550,6 +604,10 @@ const demoPosts: DemoPost[] = [
 			title: "The Quiet Return of the Digital Download",
 			excerpt:
 				"Streaming was meant to be the end of ownership. Our digital download numbers have tripled. Here's what's going on.",
+			cover_image: media(
+				"assets/design-templates.jpg",
+				"Design files on a laptop",
+			),
 			cover_gradient: "linear-gradient(135deg, #00102a 0%, #0b0b0b 100%)",
 			author_name: "Maren Osei",
 			published_date: "2026-02-02T09:00:00.000Z",
@@ -587,6 +645,10 @@ const demoPosts: DemoPost[] = [
 			title: "The Gifting Guide for People Who Don't Do Gifts",
 			excerpt:
 				"Seven quietly excellent things from The Edit, picked for the hardest person on your list: the one who says they don't want anything.",
+			cover_image: media(
+				"assets/gifting.jpg",
+				"Kraft gift box tied with a ribbon",
+			),
 			cover_gradient: "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
 			author_name: "Priya Nair",
 			published_date: "2026-01-20T09:00:00.000Z",
@@ -1301,6 +1363,10 @@ const demoCategoryTiles: GenericEntry[] = [
 			href: "/category/physical-goods",
 			size: "large",
 			bg_css: "linear-gradient(135deg, #2d1800 0%, #0b0b0b 100%)",
+			image: media(
+				"assets/physical-goods.jpg",
+				"Kitchen of well-made everyday objects",
+			),
 			sort_order: 10,
 		},
 	},
@@ -1314,6 +1380,10 @@ const demoCategoryTiles: GenericEntry[] = [
 			href: "/category/digital-downloads",
 			size: "small",
 			bg_css: "linear-gradient(135deg, #001433 0%, #0b0b0b 100%)",
+			image: media(
+				"assets/digital-downloads.jpg",
+				"Laptop on a desk for digital downloads",
+			),
 			sort_order: 20,
 		},
 	},
@@ -1327,6 +1397,10 @@ const demoCategoryTiles: GenericEntry[] = [
 			href: "/category/subscriptions",
 			size: "small",
 			bg_css: "linear-gradient(135deg, #001a0a 0%, #0b0b0b 100%)",
+			image: media(
+				"assets/monthly-box.jpg",
+				"Hands taping a cardboard subscription box",
+			),
 			sort_order: 30,
 		},
 	},
@@ -1340,6 +1414,7 @@ const demoCategoryTiles: GenericEntry[] = [
 			href: "/category/bundles",
 			size: "large",
 			bg_css: "linear-gradient(135deg, #1a001f 0%, #0b0b0b 100%)",
+			image: media("assets/bundles.jpg", "Stacked kraft boxes for bundles"),
 			sort_order: 40,
 		},
 	},
@@ -1555,7 +1630,11 @@ const demoHeroSlides: HeroSlideEntry[] = [
 				"Physical goods and digital files from one catalogue.",
 			cta_label: "Shop now",
 			cta_href: "/shop",
-			bg_type: "gradient",
+			bg_type: "image",
+			bg_image: media(
+				"assets/shop-collection.jpg",
+				"Clothing and goods on a shop rail",
+			),
 			bg_css: "radial-gradient(ellipse at 70% 50%, #1a1000 0%, #0b0b0b 70%)",
 			accent_css: "linear-gradient(90deg, #c8a46e, #8b6520)",
 			sort_order: 10,
@@ -1572,7 +1651,11 @@ const demoHeroSlides: HeroSlideEntry[] = [
 				"Download the files as soon as you pay.",
 			cta_label: "Browse digital",
 			cta_href: "/category/digital-downloads",
-			bg_type: "gradient",
+			bg_type: "image",
+			bg_image: media(
+				"assets/design-templates.jpg",
+				"Design work on a laptop",
+			),
 			bg_css: "radial-gradient(ellipse at 30% 60%, #00102a 0%, #0b0b0b 70%)",
 			accent_css: "linear-gradient(90deg, #5b9bd5, #1a4a8a)",
 			sort_order: 20,
@@ -1589,7 +1672,11 @@ const demoHeroSlides: HeroSlideEntry[] = [
 				"A thoughtfully assembled box of goods, delivered to your door every month.",
 			cta_label: "Explore boxes",
 			cta_href: "/category/subscriptions",
-			bg_type: "gradient",
+			bg_type: "image",
+			bg_image: media(
+				"assets/monthly-box.jpg",
+				"Hands taping a cardboard subscription box",
+			),
 			bg_css: "radial-gradient(ellipse at 60% 40%, #001a0a 0%, #0b0b0b 70%)",
 			accent_css: "linear-gradient(90deg, #4caf78, #1a5c35)",
 			sort_order: 30,
@@ -1597,7 +1684,20 @@ const demoHeroSlides: HeroSlideEntry[] = [
 	},
 ];
 
-const demoProducts = DEMO_PRODUCTS;
+const demoProducts: DemoProductEntry[] = DEMO_PRODUCTS.map((p) => {
+	const photos = PRODUCT_MEDIA[p.slug];
+	if (!photos) return p;
+	return {
+		...p,
+		data: {
+			...p.data,
+			featured_image: media(photos.featured, photos.alt),
+			...(photos.gallery
+				? { gallery_2: media(photos.gallery, photos.alt) }
+				: {}),
+		},
+	};
+});
 
 const productTaxonomies = defineProductTaxonomies().map((tax) => {
 	if (tax.name === "product_category") {
